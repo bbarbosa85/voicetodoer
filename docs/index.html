@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceTodoer: 100% local voice-to-task menu bar app for macOS</title>
+<meta name="description" content="VoiceTodoer is a free, 100% local macOS menu bar to-do app. Press ⌥Z to dictate tasks, parse them with on-device Apple Intelligence, and organize in List or Mini Kanban.">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .vt-demo-wrap {
+    margin: 34px auto 0;
+    max-width: 680px;
+    background: #1c1c1e;
+    color: #f4f4f5;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.35);
+    overflow: hidden;
+    text-align: left;
+  }
+  .vt-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .vt-pills {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .vt-pill {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.65);
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+  }
+  .vt-pill.active {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    font-weight: 600;
+  }
+  .vt-board {
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .vt-col {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .vt-col.doing {
+    background: rgba(255,159,10,0.06);
+    border-color: rgba(255,159,10,0.22);
+  }
+  .vt-col-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .vt-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .vt-card {
+    background: rgba(0,0,0,0.26);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .vt-card.done { text-decoration: line-through; color: rgba(255,255,255,0.48); }
+  .vt-chip {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .vt-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+  .vt-btn {
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .vt-btn.primary { background: #0a84ff; border-color: #0a84ff; }
+  @media (max-width: 640px) {
+    .vt-board { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 4a3.5 3.5 0 0 0-3.5 3.5c0 .4.07.8.2 1.16A3.5 3.5 0 0 0 4 12a3.5 3.5 0 0 0 2.2 3.25A3.5 3.5 0 0 0 9.5 20H11V4H9.5zM14.5 4a3.5 3.5 0 0 1 3.5 3.5c0 .4-.07.8-.2 1.16A3.5 3.5 0 0 1 20 12a3.5 3.5 0 0 1-2.2 3.25A3.5 3.5 0 0 1 14.5 20H13V4h1.5z"/></symbol>
+<symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</defs></svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">VoiceTodoer</a>
+    <div class="links">
+      <a href="#top">Overview</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a class="btn primary small cta" href="https://github.com/bbarbosa85/mac-voice-todoer/releases/latest/download/VoiceTodoer.dmg">Download</a>
+      <a class="gh" href="https://github.com/bbarbosa85/mac-voice-todoer" aria-label="VoiceTodoer on GitHub" title="VoiceTodoer on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Speak your tasks, <span>stay in your flow.</span></h1>
+    <p class="lead">VoiceTodoer is a free, 100% local macOS menu bar app. Press <kbd>⌥Z</kbd> anywhere to dictate tasks, split them with on-device AI, and organize in List or Mini Kanban.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/bbarbosa85/mac-voice-todoer/releases/latest/download/VoiceTodoer.dmg">Download for macOS</a>
+      <a class="btn" href="#how">How it works</a>
+    </div>
+    <div class="meta">Version 0.1.0 · macOS 26 or later · Apple silicon · 100% local &amp; offline</div>
+
+    <div class="vt-demo-wrap">
+      <div class="vt-topbar">
+        <span>VoiceTodoer</span>
+        <div class="vt-pills">
+          <span class="vt-pill">List</span>
+          <span class="vt-pill active">Kanban</span>
+        </div>
+        <span style="opacity:.7">⚙</span>
+      </div>
+      <div class="vt-board">
+        <div class="vt-col">
+          <div class="vt-col-head"><span class="vt-dot" style="background:#0a84ff"></span>To Do</div>
+          <div class="vt-card">
+            Review pull request for auth flow
+            <div><span class="vt-chip" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7)">Today</span></div>
+          </div>
+          <div class="vt-card">
+            Call dentist to reschedule
+            <div><span class="vt-chip" style="background:rgba(255,159,10,0.16);color:#ff9f0a">Tomorrow</span></div>
+          </div>
+        </div>
+        <div class="vt-col doing">
+          <div class="vt-col-head"><span class="vt-dot" style="background:#ff9f0a"></span>Doing</div>
+          <div class="vt-card">
+            Ship VoiceTodoer v0.1.0
+            <div><span class="vt-chip" style="background:rgba(255,159,10,0.16);color:#ff9f0a">Doing</span></div>
+          </div>
+        </div>
+        <div class="vt-col">
+          <div class="vt-col-head"><span class="vt-dot" style="background:#30d158"></span>Done</div>
+          <div class="vt-card done">
+            Add offline speech diagnostics
+            <div><span class="vt-chip" style="background:rgba(48,209,88,0.16);color:#30d158">Done</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="vt-footer">
+        <span>Shortcuts: ⌥Z Voice · ⌥X Text</span>
+        <div style="display:flex;gap:6px">
+          <span class="vt-btn">+ New</span>
+          <span class="vt-btn primary">Dictate (⌥Z)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="center">
+      <h2>Zero friction from thought to done</h2>
+      <p class="sub">No heavy workspace to open, no account to create, and no data sent to the cloud.</p>
+    </div>
+    <div class="grid two">
+      <div class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-mic"/></svg></div><h3>Offline voice dictation</h3><p>Press <kbd>⌥Z</kbd> from any app to dictate naturally. Uses macOS on-device Speech recognition with a 60s timer and pause-safe transcript.</p></div>
+      <div class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-brain"/></svg></div><h3>On-device AI parsing</h3><p>Powered by Apple's local <code>FoundationModels</code>. Automatically splits rambling speech into clean, actionable tasks with dates.</p></div>
+      <div class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-kanban"/></svg></div><h3>List &amp; Mini Kanban</h3><p>Switch between List and a 3-column Kanban board (<strong>To Do</strong>, <strong>Doing</strong>, <strong>Done</strong>) with drag-and-drop reordering and a Today/All filter.</p></div>
+      <div class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></div><h3>Scheduled &amp; Calendar</h3><p>View upcoming tasks grouped by Today, Tomorrow, and full dates, or switch to the compact monthly calendar.</p></div>
+      <div class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-keyboard"/></svg></div><h3>Instant text capture</h3><p>Press <kbd>⌥X</kbd> to open the menu bar popover with the input already focused—type a task or use the right-click context menu anytime.</p></div>
+      <div class="card"><div class="ico"><svg aria-hidden="true"><use href="#i-lock"/></svg></div><h3>100% yours, 100% local</h3><p>Saved as plain JSON in Application Support. No accounts, no subscriptions, no internet required.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <div class="center">
+      <h2>How it works</h2>
+      <p class="sub">Three steps, all inside a single menu bar popover.</p>
+    </div>
+    <div class="grid three" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:24px">
+      <div class="card"><h3>1. Trigger anywhere</h3><p>Press <kbd>⌥Z</kbd> for voice or <kbd>⌥X</kbd> for text. The menu bar popover opens ready to capture.</p></div>
+      <div class="card"><h3>2. Review &amp; edit</h3><p>On-device AI splits your dictation into individual tasks so you can tweak or remove items before confirming.</p></div>
+      <div class="card"><h3>3. Focus &amp; finish</h3><p>Drag tasks into <strong>Doing</strong> while you work, then mark them <strong>Done</strong> with a satisfying chime.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:28px 0;font-size:13px;opacity:.75">
+    <span>VoiceTodoer · 100% local macOS Menu Bar app</span>
+    <div style="display:flex;gap:16px">
+      <a href="https://github.com/bbarbosa85/mac-voice-todoer/releases/latest/download/VoiceTodoer.dmg">Download DMG</a>
+      <a href="https://github.com/bbarbosa85/mac-voice-todoer">GitHub</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
