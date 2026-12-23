@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Armazena e persiste tarefas localmente em JSON (sem nuvem ou conta).
+/// Stores and persists tasks locally in JSON (no cloud or account).
 @MainActor
 @Observable
 final class TaskStore {
@@ -20,12 +20,27 @@ final class TaskStore {
         load()
     }
 
-    var pendingTasks: [TodoTask] {
-        tasks.filter { !$0.isCompleted }
+    var todoTasks: [TodoTask] {
+        tasks.filter { $0.status == .todo }
     }
 
-    var completedTasks: [TodoTask] {
-        tasks.filter { $0.isCompleted }
+    var doingTasks: [TodoTask] {
+        tasks.filter { $0.status == .doing }
+    }
+
+    /// All active (non-done) tasks for the Menu Bar badge counter.
+    var activeTasks: [TodoTask] {
+        tasks.filter { $0.status != .done }
+    }
+
+    var scheduledTasks: [TodoTask] {
+        tasks
+            .filter { $0.status != .done && $0.dueDate != nil }
+            .sorted { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) }
+    }
+
+    var doneTasks: [TodoTask] {
+        tasks.filter { $0.status == .done }
     }
 
     func addTasks(_ newTasks: [TodoTask]) {
@@ -34,26 +49,102 @@ final class TaskStore {
         save()
     }
 
-    func addTask(title: String, dueDate: Date? = nil, category: String? = nil) {
+    func addTask(title: String, dueDate: Date? = nil, category: String? = nil, status: TaskStatus = .todo) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        addTasks([TodoTask(title: trimmed, dueDate: dueDate, category: category)])
+        addTasks([TodoTask(title: trimmed, dueDate: dueDate, category: category, status: status)])
+    }
+
+    func updateTask(_ task: TodoTask, title: String, dueDate: Date? = nil, category: String? = nil) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
+        tasks[index].title = trimmed
+        tasks[index].dueDate = dueDate
+        tasks[index].category = category
+        save()
+    }
+
+    func setStatus(_ status: TaskStatus, for taskID: UUID) {
+        guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return }
+        let previousStatus = tasks[index].status
+        guard previousStatus != status else { return }
+        tasks[index].status = status
+        tasks[index].completedAt = (status == .done) ? Date() : nil
+        save()
+        if status == .done {
+            SoundEffectService.playTaskCompleted()
+        } else if previousStatus == .todo && status == .doing {
+            SoundEffectService.playTaskToDoing()
+        } else if previousStatus == .doing && status == .todo {
+            SoundEffectService.playTaskMoved()
+        }
+    }
+
+    func moveTask(id draggedID: UUID, before targetID: UUID, status: TaskStatus? = nil) {
+        guard draggedID != targetID,
+              let fromIndex = tasks.firstIndex(where: { $0.id == draggedID }),
+              let originalTargetIndex = tasks.firstIndex(where: { $0.id == targetID }) else { return }
+
+        let isMovingDown = fromIndex < originalTargetIndex
+        let previousStatus = tasks[fromIndex].status
+        var item = tasks.remove(at: fromIndex)
+
+        if let status, status != previousStatus {
+            item.status = status
+            item.completedAt = (status == .done) ? Date() : nil
+            if status == .done {
+                SoundEffectService.playTaskCompleted()
+            } else if previousStatus == .todo && status == .doing {
+                SoundEffectService.playTaskToDoing()
+            } else if previousStatus == .doing && status == .todo {
+                SoundEffectService.playTaskMoved()
+            }
+        }
+
+        if let toIndex = tasks.firstIndex(where: { $0.id == targetID }) {
+            tasks.insert(item, at: isMovingDown ? toIndex + 1 : toIndex)
+        } else {
+            tasks.append(item)
+        }
+        save()
     }
 
     func toggle(_ task: TodoTask) {
-        guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
-        tasks[index].isCompleted.toggle()
+        let nextStatus: TaskStatus = (task.status == .done) ? .todo : .done
+        setStatus(nextStatus, for: task.id)
+    }
+
+    func setDueDate(_ dueDate: Date?, for taskID: UUID) {
+        guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return }
+        tasks[index].dueDate = dueDate
         save()
     }
 
     func delete(_ task: TodoTask) {
         tasks.removeAll { $0.id == task.id }
         save()
+        SoundEffectService.playTaskDeleted()
     }
 
-    func clearCompleted() {
-        tasks.removeAll { $0.isCompleted }
+    func clearDone() {
+        tasks.removeAll { $0.status == .done }
         save()
+    }
+
+    /// Removes Done tasks older than `days` (if `days > 0`).
+    func pruneExpiredDoneTasks(olderThanDays days: Int) {
+        guard days > 0 else { return }
+        guard let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: Date()) else { return }
+        let before = tasks.count
+        tasks.removeAll { task in
+            guard task.status == .done else { return false }
+            let doneDate = task.completedAt ?? task.createdAt
+            return doneDate < cutoff
+        }
+        if tasks.count != before {
+            save()
+        }
     }
 
     private func load() {
