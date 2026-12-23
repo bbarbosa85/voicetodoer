@@ -115,6 +115,14 @@
     border: 1px solid rgba(255,255,255,0.14);
   }
   .vt-btn.primary { background: #ff9f0a; border-color: #ff9f0a; color: #111; font-weight: 600; }
+  section.alt {
+    background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
   @media (max-width: 640px) {
     .vt-board { grid-template-columns: 1fr; }
   }
