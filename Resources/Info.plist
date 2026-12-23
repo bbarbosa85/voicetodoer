@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>pt-BR</string>
+    <string>en</string>
     <key>CFBundleExecutable</key>
     <string>VoiceTodoer</string>
     <key>CFBundleIdentifier</key>
@@ -23,8 +23,8 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>O VoiceTodoer precisa acessar o microfone para ditar suas tarefas localmente.</string>
+    <string>VoiceTodoer needs microphone access to dictate your tasks locally.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>O VoiceTodoer usa o reconhecimento de fala local do macOS para converter seu ditado em texto.</string>
+    <string>VoiceTodoer uses macOS on-device speech recognition to transcribe your dictation locally.</string>
 </dict>
 </plist>
