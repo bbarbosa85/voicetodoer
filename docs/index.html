@@ -116,12 +116,14 @@
     border: 1px solid rgba(255,255,255,0.14);
   }
   .vt-btn.primary { background: #269c56; border-color: #269c56; color: #fff; font-weight: 600; }
+  body {
+    background-image: radial-gradient(color-mix(in srgb, var(--fg) 6%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
   section.alt {
     background-color: color-mix(in srgb, var(--surface) 75%, var(--bg));
-    background-image:
-      radial-gradient(circle at 80% 25%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 55%),
-      radial-gradient(color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px);
-    background-size: 100% 100%, 22px 22px;
+    background-image: radial-gradient(color-mix(in srgb, var(--fg) 6%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
   .btn.primary {
     background: #23864b;
