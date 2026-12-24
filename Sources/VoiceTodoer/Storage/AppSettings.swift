@@ -12,14 +12,20 @@ struct DictationLanguageOption: Identifiable, Hashable, Sendable {
     let id: String // locale identifier (ex: "pt-BR")
     let displayName: String
 
-    static let presets: [DictationLanguageOption] = [
-        DictationLanguageOption(id: "system", displayName: "System Default"),
-        DictationLanguageOption(id: "pt-BR", displayName: "Português (Brasil)"),
-        DictationLanguageOption(id: "en-US", displayName: "English (US)"),
-        DictationLanguageOption(id: "es-ES", displayName: "Español (España)"),
-        DictationLanguageOption(id: "fr-FR", displayName: "Français (France)"),
-        DictationLanguageOption(id: "de-DE", displayName: "Deutsch (Deutschland)")
-    ]
+    static var systemSupported: [DictationLanguageOption] {
+        let locales = SFSpeechRecognizer.supportedLocales().filter { locale in
+            SFSpeechRecognizer(locale: locale)?.supportsOnDeviceRecognition == true
+        }
+        return locales
+            .map { locale in
+                let name = Locale.current.localizedString(forIdentifier: locale.identifier)
+                    ?? locale.identifier
+                return DictationLanguageOption(id: locale.identifier, displayName: name)
+            }
+            .sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+    }
+
+    static let presets: [DictationLanguageOption] = systemSupported
 }
 
 struct DoneRetentionOption: Identifiable, Hashable, Sendable {

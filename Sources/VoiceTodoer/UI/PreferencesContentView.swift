@@ -29,13 +29,26 @@ struct PreferencesContentView: View {
                         .font(.system(size: 12.5))
                     Spacer()
                     Picker("", selection: $settings.selectedLocaleIdentifier) {
-                        ForEach(DictationLanguageOption.presets) { option in
+                        Text("System Default").tag("system")
+                        Divider()
+                        ForEach(DictationLanguageOption.systemSupported) { option in
                             Text(option.displayName).tag(option.id)
                         }
                     }
                     .labelsHidden()
                     .pickerStyle(.menu)
                     .frame(width: 185, alignment: .trailing)
+                }
+
+                HStack {
+                    Spacer()
+                    Button("Install New Language…") {
+                        if let url = URL(string: "https://voicetodoer.batora.net/docs.html#dictation-languages") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .buttonStyle(.link)
+                    .font(.system(size: 11.5))
                 }
 
                 HStack {
