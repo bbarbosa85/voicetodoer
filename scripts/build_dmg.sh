@@ -3,8 +3,9 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="VoiceTodoer"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT_DIR/Resources/Info.plist")"
 APP_BUNDLE="$ROOT_DIR/dist/${APP_NAME}.app"
-DMG_PATH="$ROOT_DIR/dist/${APP_NAME}.dmg"
+DMG_PATH="$ROOT_DIR/dist/${APP_NAME}-v${VERSION}.dmg"
 STAGING_DIR="$ROOT_DIR/dist/dmg_staging"
 
 cd "$ROOT_DIR"

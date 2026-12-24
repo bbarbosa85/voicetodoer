@@ -151,7 +151,23 @@
     var seconds = 3;
     var countEl = document.getElementById('dl-count');
     var msgEl = document.getElementById('dl-msg');
-    var dmgUrl = document.getElementById('dl-btn').href;
+    var btnEl = document.getElementById('dl-btn');
+    var dmgUrl = btnEl.href;
+
+    fetch('https://api.github.com/repos/bbarbosa85/voicetodoer/releases/latest', {
+      headers: { 'Accept': 'application/vnd.github+json' }
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (release) {
+        if (!release || !release.assets) return;
+        var asset = release.assets.find(function (a) { return a.name && a.name.endsWith('.dmg'); });
+        if (asset && asset.browser_download_url) {
+          dmgUrl = asset.browser_download_url;
+          btnEl.href = dmgUrl;
+          btnEl.textContent = 'Download Now (' + asset.name + ')';
+        }
+      })
+      .catch(function () {});
 
     var timer = setInterval(function () {
       seconds -= 1;
