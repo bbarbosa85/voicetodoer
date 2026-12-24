@@ -27,6 +27,7 @@ A native, **100% local & offline** macOS Menu Bar to-do app with voice dictation
 
 ## Release & Versioning Rules
 
+- **Never** create or publish a Git tag or GitHub Release without explicit user permission.
 - Never overwrite or reuse an existing Git tag/release.
 - Always increment the version (`CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, plus `docs/index.html` and `docs/download.html`) before generating a new release.
 - Always update the website (`docs/index.html`, `docs/download.html`, and `docs/docs.html` if needed) with the new version number and release/download links whenever a new release is published.
