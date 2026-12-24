@@ -10,36 +10,46 @@
 <style>
   .hero-grid {
     display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: 38px;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 44px;
     align-items: center;
     text-align: left;
   }
   .hero-list {
     list-style: none;
-    margin-top: 20px;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    font-size: 14.5px;
+    gap: 13px;
+    font-size: 16.5px;
+    line-height: 1.45;
     color: var(--muted);
   }
   .hero-list li {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
   .hero-list .dot {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--accent) 18%, transparent);
     color: var(--accent);
     display: grid;
     place-items: center;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     flex-shrink: 0;
+  }
+  .hero-actions {
+    justify-content: flex-start;
+    margin-top: 26px;
+  }
+  .hero-meta {
+    text-align: left;
+    margin-top: 12px;
   }
   .vt-demo-wrap {
     margin: 0;
@@ -62,6 +72,8 @@
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; text-align: center; }
     .hero-list li { justify-content: center; }
+    .hero-actions { justify-content: center; }
+    .hero-meta { text-align: center; }
     .vt-iso, .vt-iso:hover { transform: none; }
   }
   .vt-topbar {
@@ -219,16 +231,16 @@
 
     <div class="hero-grid">
       <div>
-        <ul class="hero-list" style="margin-top:0">
+        <ul class="hero-list">
           <li><span class="dot">✓</span><span>On-device Speech &amp; Apple Intelligence parsing</span></li>
           <li><span class="dot">✓</span><span>List, 3-column Kanban, and 2-column Calendar</span></li>
           <li><span class="dot">✓</span><span>Zero accounts, zero cloud, instant sound feedback</span></li>
         </ul>
-        <div class="actions" style="justify-content:flex-start;margin-top:24px">
+        <div class="actions hero-actions">
           <a class="btn primary" href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">Download for macOS</a>
           <a class="btn" href="#how">How it works</a>
         </div>
-        <div class="meta" style="text-align:left;margin-top:12px">Version 0.2.0 · macOS 26+ · Apple silicon · 100% offline</div>
+        <div class="meta hero-meta">Version 0.2.0 · macOS 26+ · Apple silicon · 100% offline</div>
       </div>
 
       <div class="vt-demo-wrap vt-iso">
