@@ -1,26 +1,39 @@
 # VoiceTodoer
 
-A native, **100% local & offline** macOS Menu Bar to-do app with voice dictation, on-device AI task parsing, List & Mini Kanban views, and zero cloud dependencies.
+**Speak your tasks.** Press `⌥Z` anywhere on your Mac to dictate and organize tasks — **100% offline**.
 
-**Website:** [voicetodoer.batora.net](https://voicetodoer.batora.net)
+- **Website:** https://voicetodoer.batora.net
+- **Download:** https://voicetodoer.batora.net/download.html
+- **Documentation & Shortcuts:** https://voicetodoer.batora.net/docs.html
 
-## Download
+## Why VoiceTodoer?
 
-**[Download VoiceTodoer.dmg (Latest Release)](https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg)**
+- **100% Offline & Private:** On-device macOS Speech Recognition and Apple Intelligence parsing. Zero accounts, zero cloud, zero tracking.
+- **Three Views in One Menu Bar Popover:** Switch seamlessly between **List**, **3-column Kanban** (*To Do*, *Doing*, *Done*), and **2-column Calendar** (`⌘1`, `⌘2`, `⌘3`).
+- **Keyboard-First Navigation:** Open your list with `⌥A`, navigate with `↑`/`↓`, complete with `Space`, edit inline with `Enter`, and move across statuses with `⌥←`/`⌥→`.
+- **Smart Local Parsing:** Automatically splits dictated phrases into clean tasks with dates (*Today*, *Tomorrow*, overdue highlights) and inline notes.
+- **Built-in Auto-Update:** Checks GitHub Releases and installs updates directly from the app.
 
-> Open the `.dmg` and drag **VoiceTodoer** into your **Applications** folder.  
-> Requires **macOS 26.0+** (Apple Silicon recommended).
+## Requirements
 
-## How It Works
+- **macOS 26+**
+- **Apple silicon**
 
-* **Global Shortcuts:**
-  * `⌥Z` — Open the Menu Bar popover in **Voice Dictation** mode (100% offline).
-  * `⌥X` — Open the Menu Bar popover in **Text Capture** mode.
-* **List & Mini Kanban (`List | Kanban`):**
-  * **List Mode:** **To Do**, **Doing**, **Scheduled** (grouped list + Calendar view), and **Done** (auto-clears after 2 days, configurable).
-  * **Kanban Mode:** 3-column board (**To Do**, **Doing**, **Done**) with `Today | All` filter and drag-and-drop.
-* **100% Private:** Uses Apple's on-device `Speech` and `FoundationModels` (Apple Intelligence) — no account, no API keys, no internet required.
+## Default Shortcuts
 
----
+| Shortcut | Action |
+| --- | --- |
+| `⌥Z` | Dictate a new task anywhere |
+| `⌥X` | Quick-type a new task anywhere |
+| `⌥A` | Open the VoiceTodoer task list |
+| `Space` / `Enter` | Complete / edit selected task inline |
+| `⌥←` / `⌥→` | Move task between *To Do*, *Doing*, and *Done* |
+| `⌘1` / `⌘2` / `⌘3` | Switch between *List*, *Kanban*, and *Calendar* |
+| `⌘,` | Open Preferences |
 
-*Want to build from source or contribute? See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).*
+## Development
+
+- Run tests: `swift test`
+- Build & run local `.app`: `./scripts/build_app.sh`
+- Build versioned `.dmg`: `./scripts/build_dmg.sh`
+- Development & release rules: see [AGENTS.md](AGENTS.md)
