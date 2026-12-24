@@ -30,22 +30,16 @@
     border-radius: 14px;
     padding: 16px 18px;
   }
-  .docs-toc-title {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
   .docs-toc a {
     display: block;
     padding: 6px 0;
     font-size: 14px;
     color: var(--muted);
     text-decoration: none;
+    transition: color 0.15s ease;
   }
-  .docs-toc a:hover { color: #30d158; }
+  .docs-toc a:hover,
+  .docs-toc a.active { color: #30d158; font-weight: 600; }
   @media (max-width: 860px) {
     .docs-layout { grid-template-columns: 1fr; }
     .docs-toc { position: static; order: -1; }
@@ -198,8 +192,7 @@
     </div>
 
     <aside class="docs-toc">
-      <div class="docs-toc-title">On this page</div>
-      <a href="#install">1. Installing on macOS</a>
+      <a href="#install" class="active">1. Installing on macOS</a>
       <a href="#global-shortcuts">2. Global Shortcuts</a>
       <a href="#app-shortcuts">3. In-App Navigation</a>
     </aside>
@@ -216,5 +209,24 @@
     </div>
   </div>
 </footer>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.docs-toc a'));
+    var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    function updateActive() {
+      var scrollY = window.scrollY + 140;
+      var current = sections[0];
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= scrollY) current = sections[i];
+      }
+      links.forEach(function (a) {
+        a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id);
+      });
+    }
+    window.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+  })();
+</script>
 </body>
 </html>
