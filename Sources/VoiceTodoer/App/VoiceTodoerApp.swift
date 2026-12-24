@@ -56,6 +56,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         setupStatusBarAndPopover()
         observePendingCount()
         installEscapeMonitor()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleAppResignActive),
+            name: NSApplication.didResignActiveNotification,
+            object: nil
+        )
 
         let hotkeys = GlobalHotkeyService { [weak self] action in
             guard let self else { return }
@@ -66,7 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                 self.openPopover(mode: .newText)
             }
         }
-        hotkeys.registerDefaults()
+        hotkeys.register(voice: settings.voiceShortcut, text: settings.textShortcut)
         self.hotkeyService = hotkeys
 
         if !settings.hasCompletedOnboarding {
@@ -75,15 +81,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             }
         }
 
-        // Pré-aquece a LLM local para reduzir a latência no primeiro ditado
+        // Pré-aquece a LLM local e os efeitos sonoros para evitar delay na primeira ação
         parserService.prewarm(localeIdentifier: settings.selectedLocaleIdentifier)
+        SoundEffectService.preload()
     }
 
     private func setupStatusBarAndPopover() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            button.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: "VoiceTodoer")
-            button.imagePosition = .imageLeading
+            button.imagePosition = .imageOnly
             button.action = #selector(togglePopover(_:))
             button.target = self
         }
@@ -95,7 +101,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             speechService: speechService,
             parserService: parserService,
             settings: settings,
-            coordinator: coordinator
+            coordinator: coordinator,
+            onClosePopover: { [weak self] in
+                self?.popover?.performClose(nil)
+            },
+            onShortcutsChanged: { [weak self] in
+                guard let self else { return }
+                self.hotkeyService?.register(
+                    voice: self.settings.voiceShortcut,
+                    text: self.settings.textShortcut
+                )
+            }
         )
 
         let hostingController = NSHostingController(rootView: contentView)
@@ -123,7 +139,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func updateStatusBarBadge() {
         guard let button = statusItem?.button else { return }
         let count = store.activeTasks.count
-        button.title = count > 0 ? " \(count)" : ""
+        button.title = ""
+        button.image = makeMenuBarTemplateImage(pendingCount: count)
     }
 
     @objc private func togglePopover(_ sender: AnyObject?) {
@@ -153,8 +170,65 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.contentViewController?.view.window?.makeKey()
     }
 
+    @objc private func handleAppResignActive() {
+        popover?.performClose(nil)
+    }
+
     func popoverDidClose(_ notification: Notification) {
         speechService.stopRecording()
+    }
+
+    private func makeMenuBarTemplateImage(pendingCount: Int) -> NSImage {
+        let countText = pendingCount > 0 ? "\(pendingCount)" : ""
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold)
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: NSColor.labelColor
+        ]
+        let textSize = countText.isEmpty ? .zero : (countText as NSString).size(withAttributes: attrs)
+
+        let height: CGFloat = 18
+        let width: CGFloat = pendingCount > 0 ? (22 + textSize.width + 6) : 18
+        let size = NSSize(width: ceil(width), height: height)
+
+        let image = NSImage(size: size, flipped: false) { _ in
+            NSColor.labelColor.setStroke()
+            NSColor.labelColor.setFill()
+
+            if pendingCount > 0 {
+                // Outer pill border: (icone X)
+                let pillRect = NSRect(x: 0.75, y: 0.75, width: size.width - 1.5, height: height - 1.5)
+                let pillPath = NSBezierPath(roundedRect: pillRect, xRadius: (height - 1.5) / 2, yRadius: (height - 1.5) / 2)
+                pillPath.lineWidth = 1.25
+                pillPath.stroke()
+            }
+
+            // S3 3-bar voice symbol (without inner circle border)
+            let iconOffsetX: CGFloat = pendingCount > 0 ? 5.0 : 2.5
+            let bars: [(dx: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat)] = [
+                (0.0, 6.5, 2.0, 5.0),
+                (3.6, 4.2, 2.0, 9.6),
+                (7.2, 5.5, 2.0, 7.0)
+            ]
+            for bar in bars {
+                let path = NSBezierPath(
+                    roundedRect: NSRect(x: iconOffsetX + bar.dx, y: bar.y, width: bar.w, height: bar.h),
+                    xRadius: bar.w / 2,
+                    yRadius: bar.w / 2
+                )
+                path.fill()
+            }
+
+            if pendingCount > 0 {
+                let textX = iconOffsetX + 9.2 + 5.0
+                let textY = (height - textSize.height) / 2.0
+                (countText as NSString).draw(at: NSPoint(x: textX, y: textY), withAttributes: attrs)
+            }
+
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 
     private func installEscapeMonitor() {

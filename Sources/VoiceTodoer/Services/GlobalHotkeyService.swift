@@ -17,12 +17,20 @@ final class GlobalHotkeyService {
         self.onTrigger = onTrigger
     }
 
-    func registerDefaults() {
+    func register(voice: HotkeyShortcut, text: HotkeyShortcut) {
+        unregisterAll()
         installHandlerIfNeeded()
-        // Option + Z (kVK_ANSI_Z = 0x06)
-        registerHotKey(id: HotkeyAction.voiceCapture.rawValue, keyCode: UInt32(kVK_ANSI_Z), modifiers: UInt32(optionKey))
-        // Option + X (kVK_ANSI_X = 0x07)
-        registerHotKey(id: HotkeyAction.textCapture.rawValue, keyCode: UInt32(kVK_ANSI_X), modifiers: UInt32(optionKey))
+        registerHotKey(id: HotkeyAction.voiceCapture.rawValue, keyCode: voice.keyCode, modifiers: voice.modifiers)
+        registerHotKey(id: HotkeyAction.textCapture.rawValue, keyCode: text.keyCode, modifiers: text.modifiers)
+    }
+
+    private func unregisterAll() {
+        for ref in hotKeyRefs {
+            if let ref {
+                UnregisterEventHotKey(ref)
+            }
+        }
+        hotKeyRefs.removeAll()
     }
 
     private func installHandlerIfNeeded() {

@@ -5,7 +5,6 @@ import SwiftUI
 enum TaskTab: String, CaseIterable, Identifiable {
     case todo = "To Do"
     case doing = "Doing"
-    case scheduled = "Scheduled"
     case done = "Done"
 
     var id: String { rawValue }
@@ -14,7 +13,6 @@ enum TaskTab: String, CaseIterable, Identifiable {
         switch self {
         case .todo: return "tray.full"
         case .doing: return "bolt.fill"
-        case .scheduled: return "calendar"
         case .done: return "checkmark.circle"
         }
     }
@@ -23,7 +21,6 @@ enum TaskTab: String, CaseIterable, Identifiable {
         switch self {
         case .todo: return .blue
         case .doing: return .orange
-        case .scheduled: return .red
         case .done: return .green
         }
     }
@@ -32,8 +29,17 @@ enum TaskTab: String, CaseIterable, Identifiable {
 enum WorkspaceDisplayMode: String, CaseIterable, Identifiable {
     case list = "List"
     case kanban = "Kanban"
+    case calendar = "Calendar"
 
     var id: String { rawValue }
+
+    var icon: String {
+        switch self {
+        case .list: return "list.bullet"
+        case .kanban: return "rectangle.split.3x1"
+        case .calendar: return "calendar"
+        }
+    }
 }
 
 /// Main content displayed when clicking the Menu Bar icon.
@@ -43,6 +49,8 @@ struct MenuBarContentView: View {
     let parserService: LocalTaskParserService
     @Bindable var settings: AppSettings
     @Bindable var coordinator: PopoverCoordinator
+    let onClosePopover: () -> Void
+    let onShortcutsChanged: () -> Void
 
     enum ScheduledDisplayMode: String, CaseIterable, Identifiable {
         case list = "List"
@@ -86,16 +94,27 @@ struct MenuBarContentView: View {
 
     @State private var workspaceMode: WorkspaceDisplayMode = .list
     @State private var selectedTab: TaskTab = .todo
+    @State private var showScheduledInToDo = true
     @State private var hoveredTab: TaskTab?
     @State private var hoveredTaskID: UUID?
     @State private var draggingTaskID: UUID?
     @State private var dropTargetTaskID: UUID?
-    @State private var scheduledDisplayMode: ScheduledDisplayMode = .list
+    @State private var inlineEditingTaskID: UUID?
+    @State private var inlineEditingTitle: String = ""
+    @FocusState private var isInlineEditFocused: Bool
+    @State private var scheduledDisplayMode: ScheduledDisplayMode = .calendar
     @State private var selectedCalendarDate: Date = Calendar.current.startOfDay(for: Date())
     @State private var isSettingsMode = false
+    @State private var isAboutMode = false
+    @State private var isArchivedMode = false
     @State private var isComposerMode = false
+    @State private var isSearchVisible = false
+    @State private var searchText = ""
+    @FocusState private var isSearchFocused: Bool
     @State private var schedulingTask: TodoTask?
     @State private var contextScheduleDate: Date = Calendar.current.startOfDay(for: Date())
+    @State private var noteEditingTask: TodoTask?
+    @State private var draftNoteText: String = ""
     @State private var usedDictationInComposer = false
     @State private var editingTask: TodoTask?
     @State private var draftText = ""
@@ -112,7 +131,8 @@ struct MenuBarContentView: View {
         VStack(spacing: 0) {
             // Top bar: Title + Centered List/Kanban Pill + Settings dropdown
             HStack {
-                HStack(spacing: 6) {
+                HStack(spacing: 7) {
+                    VoiceTodoerLogoView(size: 18)
                     Text("VoiceTodoer")
                         .font(.headline)
                     if let subtitle = headerSubtitle {
@@ -125,14 +145,16 @@ struct MenuBarContentView: View {
                     }
                 }
                 Spacer()
-                if !isComposerMode && !isSettingsMode {
+                if !isComposerMode && !isSettingsMode && !isAboutMode && !isArchivedMode {
                     workspacePillBar
                     Spacer()
                 }
-                if isSettingsMode {
-                    if settings.hasCompletedOnboarding {
+                if isSettingsMode || isAboutMode || isArchivedMode {
+                    if isAboutMode || isArchivedMode || settings.hasCompletedOnboarding {
                         Button {
                             isSettingsMode = false
+                            isAboutMode = false
+                            isArchivedMode = false
                         } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "chevron.left")
@@ -146,16 +168,77 @@ struct MenuBarContentView: View {
                         .keyboardShortcut(.escape, modifiers: [])
                     }
                 } else {
+                    HStack(spacing: 4) {
+                        if isSearchVisible {
+                            HStack(spacing: 5) {
+                                TextField("Search...", text: $searchText)
+                                    .textFieldStyle(.plain)
+                                    .font(.system(size: 12))
+                                    .frame(width: 120)
+                                    .focused($isSearchFocused)
+                                if !searchText.isEmpty {
+                                    Button {
+                                        searchText = ""
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(
+                                Capsule()
+                                    .fill(Color.primary.opacity(0.08))
+                            )
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(Color.primary.opacity(0.14), lineWidth: 1)
+                            )
+                        }
+
+                        Button {
+                            isSearchVisible.toggle()
+                            if isSearchVisible {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                                    isSearchFocused = true
+                                }
+                            } else {
+                                searchText = ""
+                            }
+                        } label: {
+                            Image(systemName: isSearchVisible ? "xmark" : "magnifyingglass")
+                                .font(.system(size: 12.5))
+                                .foregroundStyle(isSearchVisible ? Color.accentColor : .secondary)
+                                .frame(width: 22, height: 22)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .keyboardShortcut("f", modifiers: .command)
+                        .help(isSearchVisible ? "Close Search" : "Search (⌘F)")
+                    }
+
                     Menu {
-                        Button("Preferences & Language...") {
+                        Button("Settings...") {
                             closeComposer()
                             isSettingsMode = true
+                        }
+                        Divider()
+                        Button("Archived Tasks (\(store.archivedTasks.count))") {
+                            closeComposer()
+                            isArchivedMode = true
                         }
                         Button("Clear Done") {
                             store.clearDone()
                         }
                         .disabled(store.doneTasks.isEmpty)
                         Divider()
+                        Button("About VoiceTodoer") {
+                            closeComposer()
+                            isAboutMode = true
+                        }
                         Button("Quit VoiceTodoer") {
                             NSApp.terminate(nil)
                         }
@@ -173,7 +256,11 @@ struct MenuBarContentView: View {
 
             Divider()
 
-            if isSettingsMode {
+            if isArchivedMode {
+                ArchivedContentView(store: store)
+            } else if isAboutMode {
+                AboutContentView()
+            } else if isSettingsMode {
                 PreferencesContentView(
                     settings: settings,
                     isFirstRun: !settings.hasCompletedOnboarding,
@@ -182,7 +269,8 @@ struct MenuBarContentView: View {
                     },
                     onRetentionChanged: {
                         store.pruneExpiredDoneTasks(olderThanDays: settings.doneRetentionDays)
-                    }
+                    },
+                    onShortcutsChanged: onShortcutsChanged
                 )
             } else if isComposerMode {
                 if isReviewingTasks {
@@ -194,9 +282,12 @@ struct MenuBarContentView: View {
             } else {
                 if workspaceMode == .kanban {
                     // Kanban mode: hides sidebar so the 3 columns take the full width
-                    KanbanBoardView(store: store) { task in
+                    KanbanBoardView(store: store, searchText: searchText) { task in
                         startEditing(task)
                     }
+                } else if workspaceMode == .calendar {
+                    // Calendar mode: full-width monthly calendar + selected day tasks
+                    calendarWorkspaceView
                 } else {
                     // List mode: macOS-style inset sidebar + Task list
                     HStack(alignment: .top, spacing: 0) {
@@ -209,11 +300,18 @@ struct MenuBarContentView: View {
 
                 Divider()
 
-                // Footer: Action buttons on bottom-right
+                // Footer: Close button on bottom-left, centered shortcuts, action buttons on bottom-right
                 HStack(spacing: 8) {
-                    Text("Shortcuts: ⌥Z Voice · ⌥X Text")
+                    Button("Close", action: onClosePopover)
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+
+                    Spacer()
+
+                    Text("Shortcuts: \(settings.voiceShortcut.displayString) Voice · \(settings.textShortcut.displayString) Text")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
+
                     Spacer()
                     Button {
                         openComposer(startDictating: false)
@@ -226,7 +324,7 @@ struct MenuBarContentView: View {
                     Button {
                         openComposer(startDictating: true)
                     } label: {
-                        Label("Dictate (⌥Z)", systemImage: "mic.fill")
+                        Label("Dictate (\(settings.voiceShortcut.displayString))", systemImage: "mic.fill")
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
@@ -235,7 +333,7 @@ struct MenuBarContentView: View {
                 .padding(.vertical, 10)
             }
         }
-        .frame(width: (!isComposerMode && !isSettingsMode) ? 640 : 520)
+        .frame(width: (!isComposerMode && !isSettingsMode && !isAboutMode && !isArchivedMode) ? 700 : 520)
         .onAppear {
             handleCoordinatorLaunch()
         }
@@ -268,6 +366,31 @@ struct MenuBarContentView: View {
             }
             .padding(12)
         }
+        .popover(item: $noteEditingTask, arrowEdge: .trailing) { task in
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Task Note")
+                    .font(.caption.bold())
+                TextField("Add a short note...", text: $draftNoteText, axis: .vertical)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(size: 12))
+                    .lineLimit(2...4)
+                    .frame(width: 240)
+                HStack {
+                    Button("Cancel") {
+                        noteEditingTask = nil
+                    }
+                    .controlSize(.small)
+                    Spacer()
+                    Button("Save") {
+                        store.setNotes(draftNoteText, for: task.id)
+                        noteEditingTask = nil
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+            }
+            .padding(12)
+        }
     }
 
     // MARK: - Top Bar Workspace Mode Pill (List | Kanban)
@@ -279,15 +402,15 @@ struct MenuBarContentView: View {
                 Button {
                     workspaceMode = mode
                 } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: mode == .list ? "list.bullet" : "rectangle.split.3x1")
-                            .font(.system(size: 11, weight: .medium))
+                    HStack(spacing: 6) {
+                        Image(systemName: mode.icon)
+                            .font(.system(size: 12.5, weight: .medium))
                         Text(mode.rawValue)
-                            .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
+                            .font(.system(size: 12.5, weight: isSelected ? .semibold : .medium))
                     }
                     .foregroundStyle(isSelected ? .primary : .secondary)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
                     .background(
                         Capsule()
                             .fill(isSelected ? Color.primary.opacity(0.16) : Color.clear)
@@ -297,7 +420,7 @@ struct MenuBarContentView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(3)
+        .padding(4)
         .background(
             Capsule()
                 .fill(Color.black.opacity(0.24))
@@ -379,48 +502,32 @@ struct MenuBarContentView: View {
 
     private var mainContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if selectedTab == .scheduled {
-                HStack {
+            if selectedTab == .todo {
+                HStack(spacing: 6) {
                     Spacer()
-                    scheduledPillTabBar
-                    Spacer()
+                    Toggle("Show Scheduled", isOn: $showScheduledInToDo)
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-            }
-
-            if selectedTab == .scheduled && scheduledDisplayMode == .calendar {
-                VStack(alignment: .leading, spacing: 10) {
-                    ScheduledCalendarView(
-                        scheduledTasks: store.scheduledTasks,
-                        selectedDate: $selectedCalendarDate
-                    )
-
-                    let dayTasks = scheduledTasks(on: selectedCalendarDate)
-                    if dayTasks.isEmpty {
-                        Text("No tasks scheduled for \(formatDueDate(selectedCalendarDate)).")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.vertical, 8)
-                    } else if dayTasks.count <= 3 {
-                        taskRows(dayTasks)
-                    } else {
-                        ScrollView {
-                            taskRows(dayTasks)
-                        }
-                        .frame(height: 130)
-                    }
-                }
-                .transaction { $0.animation = nil }
-            } else if selectedTab == .scheduled {
-                scheduledGroupedList
+                .padding(.trailing, 4)
+                todoGroupedList
             } else {
                 let displayed = tasks(for: selectedTab)
                 if displayed.isEmpty {
-                    VStack(spacing: 6) {
+                    VStack(spacing: 10) {
                         Text(emptyMessage(for: selectedTab))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
+                        if selectedTab == .doing {
+                            Button("Go to To Do") {
+                                selectedTab = .todo
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
                     }
                     .frame(maxWidth: .infinity, minHeight: 200)
                     .padding(.horizontal, 12)
@@ -436,6 +543,46 @@ struct MenuBarContentView: View {
             }
         }
         .padding(12)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    private var calendarWorkspaceView: some View {
+        HStack(alignment: .top, spacing: 14) {
+            ScheduledCalendarView(
+                scheduledTasks: store.scheduledTasks,
+                selectedDate: $selectedCalendarDate
+            )
+            .frame(width: 260)
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(formatDueDate(selectedCalendarDate))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Calendar.current.isDateInToday(selectedCalendarDate) ? .blue : .secondary)
+
+                let dayTasks = scheduledTasks(on: selectedCalendarDate)
+                if dayTasks.isEmpty {
+                    VStack {
+                        Text("No tasks scheduled for \(formatDueDate(selectedCalendarDate)).")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 190)
+                } else if dayTasks.count <= 5 {
+                    taskRows(dayTasks)
+                        .frame(minHeight: 190, alignment: .top)
+                } else {
+                    ScrollView {
+                        taskRows(dayTasks)
+                    }
+                    .frame(height: 230)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
@@ -779,11 +926,31 @@ struct MenuBarContentView: View {
                     .help(task.status == .done ? "Move back to To Do" : "Mark as Done")
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(task.title)
-                            .font(.system(size: 13))
-                            .strikethrough(task.isCompleted)
-                            .foregroundStyle(task.isCompleted ? .secondary : .primary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if inlineEditingTaskID == task.id {
+                            TextField("Task title...", text: $inlineEditingTitle)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.system(size: 13))
+                                .focused($isInlineEditFocused)
+                                .onSubmit {
+                                    commitInlineEdit(for: task)
+                                }
+                                .onExitCommand {
+                                    inlineEditingTaskID = nil
+                                }
+                        } else {
+                            Text(task.title)
+                                .font(.system(size: 13))
+                                .strikethrough(task.isCompleted)
+                                .foregroundStyle(task.isCompleted ? .secondary : .primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        if let notes = task.notes, !notes.isEmpty {
+                            Text(notes)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
 
                         HStack(spacing: 6) {
                             // Status chip matching tab color
@@ -835,21 +1002,30 @@ struct MenuBarContentView: View {
                         }
                     }
 
-                    ActionIconButton(
-                        systemName: "pencil",
-                        tint: .secondary,
-                        tooltip: "Edit task"
-                    ) {
-                        startEditing(task)
+                    Menu {
+                        TaskMenuItems(
+                            task: task,
+                            store: store,
+                            onEdit: { startEditing(task) },
+                            onEditNote: {
+                                draftNoteText = task.notes ?? ""
+                                noteEditingTask = task
+                            },
+                            onScheduleCustomDate: {
+                                contextScheduleDate = task.dueDate ?? Calendar.current.startOfDay(for: Date())
+                                schedulingTask = task
+                            }
+                        )
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 13))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
                     }
-
-                    ActionIconButton(
-                        systemName: "trash",
-                        tint: .secondary,
-                        tooltip: "Delete task"
-                    ) {
-                        store.delete(task)
-                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .help("More actions")
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 5)
@@ -900,6 +1076,12 @@ struct MenuBarContentView: View {
                     dropTargetTaskID = hovering ? task.id : (dropTargetTaskID == task.id ? nil : dropTargetTaskID)
                 }
                 .contextMenu {
+                    Button {
+                        startEditing(task)
+                    } label: {
+                        Label("Edit Task", systemImage: "pencil")
+                    }
+                    Divider()
                     if task.status != .todo {
                         Button {
                             store.setStatus(.todo, for: task.id)
@@ -957,11 +1139,6 @@ struct MenuBarContentView: View {
                     } label: {
                         Label("Schedule", systemImage: "calendar")
                     }
-                    Button {
-                        startEditing(task)
-                    } label: {
-                        Label("Edit Task", systemImage: "pencil")
-                    }
                     Divider()
                     Button(role: .destructive) {
                         store.delete(task)
@@ -987,28 +1164,28 @@ struct MenuBarContentView: View {
             .background(Capsule().fill(bgColor))
     }
 
-    // MARK: - Scheduled Grouped List (Today, Tomorrow, Full Date)
+    // MARK: - To Do Grouped List (Today, Tomorrow, Full Date, No Date)
 
     @ViewBuilder
-    private var scheduledGroupedList: some View {
-        let grouped = groupedScheduledTasks()
+    private var todoGroupedList: some View {
+        let grouped = groupedToDoTasks()
         if grouped.isEmpty {
             VStack(spacing: 6) {
-                Text(emptyMessage(for: .scheduled))
+                Text(!showScheduledInToDo ? "No tasks for today." : emptyMessage(for: .todo))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 200)
+            .frame(maxWidth: .infinity, minHeight: 190)
             .padding(.horizontal, 12)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    ForEach(grouped, id: \.date) { section in
+                    ForEach(grouped, id: \.key) { section in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(formatScheduledSectionTitle(section.date))
+                            Text(section.title)
                                 .font(.system(size: 11.5, weight: .semibold))
-                                .foregroundStyle(Calendar.current.isDateInToday(section.date) ? .blue : .secondary)
+                                .foregroundStyle(section.isOverdue ? .red : (section.isToday ? .blue : .secondary))
                                 .padding(.top, 2)
 
                             taskRows(section.tasks)
@@ -1020,30 +1197,74 @@ struct MenuBarContentView: View {
         }
     }
 
-    private func groupedScheduledTasks() -> [(date: Date, tasks: [TodoTask])] {
+    private func groupedToDoTasks() -> [(key: String, title: String, isToday: Bool, isOverdue: Bool, tasks: [TodoTask])] {
         let calendar = Calendar.current
-        let dict = Dictionary(grouping: store.scheduledTasks) { task in
+        let startOfToday = calendar.startOfDay(for: Date())
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let baseToDo = query.isEmpty
+            ? store.todoTasks
+            : store.todoTasks.filter {
+                $0.title.localizedCaseInsensitiveContains(query)
+                || ($0.notes?.localizedCaseInsensitiveContains(query) ?? false)
+            }
+        let source = showScheduledInToDo
+            ? baseToDo
+            : baseToDo.filter { task in
+                guard let due = task.dueDate else { return true }
+                return calendar.isDateInToday(due)
+            }
+
+        let overdue = source.filter { ($0.dueDate ?? .distantFuture) < startOfToday }
+        let dated = source.filter {
+            guard let due = $0.dueDate else { return false }
+            return due >= startOfToday
+        }
+        let undated = source.filter { $0.dueDate == nil }
+
+        var sections: [(key: String, title: String, isToday: Bool, isOverdue: Bool, tasks: [TodoTask])] = []
+
+        if !overdue.isEmpty {
+            sections.append((key: "overdue", title: "Overdue", isToday: false, isOverdue: true, tasks: overdue))
+        }
+
+        let dict = Dictionary(grouping: dated) { task in
             calendar.startOfDay(for: task.dueDate ?? Date())
         }
-        return dict.keys.sorted().map { date in
-            (date: date, tasks: dict[date] ?? [])
-        }
-    }
 
-    private func formatScheduledSectionTitle(_ date: Date) -> String {
-        if Calendar.current.isDateInToday(date) { return "Today" }
-        if Calendar.current.isDateInTomorrow(date) { return "Tomorrow" }
-        return date.formatted(.dateTime.month(.wide).day().year())
+        let datedSections: [(key: String, title: String, isToday: Bool, isOverdue: Bool, tasks: [TodoTask])] = dict.keys.sorted().map { date in
+            let title: String
+            let isToday = calendar.isDateInToday(date)
+            if isToday {
+                title = "Today"
+            } else if calendar.isDateInTomorrow(date) {
+                title = "Tomorrow"
+            } else {
+                title = date.formatted(.dateTime.month(.wide).day().year())
+            }
+            return (key: "\(date.timeIntervalSince1970)", title: title, isToday: isToday, isOverdue: false, tasks: dict[date] ?? [])
+        }
+        sections.append(contentsOf: datedSections)
+
+        if !undated.isEmpty {
+            sections.append((key: "no-date", title: "No Date", isToday: false, isOverdue: false, tasks: undated))
+        }
+        return sections
     }
 
     // MARK: - Helpers
 
     private func tasks(for tab: TaskTab) -> [TodoTask] {
+        let base: [TodoTask]
         switch tab {
-        case .todo: return store.todoTasks
-        case .doing: return store.doingTasks
-        case .scheduled: return store.scheduledTasks
-        case .done: return store.doneTasks
+        case .todo: base = store.todoTasks
+        case .doing: base = store.doingTasks
+        case .done: base = store.doneTasks
+        }
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return base }
+        return base.filter {
+            $0.title.localizedCaseInsensitiveContains(query)
+            || ($0.notes?.localizedCaseInsensitiveContains(query) ?? false)
         }
     }
 
@@ -1051,7 +1272,6 @@ struct MenuBarContentView: View {
         switch tab {
         case .todo: return "No tasks to do.\nClick + New or press ⌥Z."
         case .doing: return "Nothing in progress right now."
-        case .scheduled: return "No scheduled tasks."
         case .done: return "No completed tasks yet."
         }
     }
@@ -1110,28 +1330,19 @@ struct MenuBarContentView: View {
     }
 
     private func startEditing(_ task: TodoTask) {
-        editingTask = task
-        draftText = task.title
-        if let due = task.dueDate {
-            if Calendar.current.isDateInToday(due) {
-                composerDatePreset = .today
-            } else if Calendar.current.isDateInTomorrow(due) {
-                composerDatePreset = .tomorrow
-            } else {
-                composerDatePreset = .custom(due)
-            }
-        } else {
-            composerDatePreset = .none
+        inlineEditingTaskID = task.id
+        inlineEditingTitle = task.title
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            isInlineEditFocused = true
         }
-        usedDictationInComposer = false
-        isReviewingTasks = false
-        pendingReviewTasks = []
-        isProcessing = false
-        isComposerMode = true
+    }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-            isInputFocused = true
+    private func commitInlineEdit(for task: TodoTask) {
+        let trimmed = inlineEditingTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty {
+            store.updateTask(task, title: trimmed, dueDate: task.dueDate, category: task.category)
         }
+        inlineEditingTaskID = nil
     }
 
     private func toggleDictation() {
@@ -1181,10 +1392,46 @@ struct MenuBarContentView: View {
     }
 
     private var headerSubtitle: String? {
+        if isArchivedMode { return "Archived" }
+        if isAboutMode { return "About" }
         if isSettingsMode { return settings.hasCompletedOnboarding ? "Preferences" : "Setup" }
         if !isComposerMode { return nil }
         if isReviewingTasks { return "Confirm Tasks" }
         return editingTask == nil ? "New Task" : "Edit Task"
+    }
+
+    private var aboutContentView: some View {
+        VStack(spacing: 14) {
+            VoiceTodoerLogoView(size: 72)
+
+            VStack(spacing: 4) {
+                Text("VoiceTodoer")
+                    .font(.title3.bold())
+                Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0")")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Text("100% local & offline voice-to-task menu bar app for macOS.\nPowered by on-device Speech & Apple Intelligence.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+
+            HStack(spacing: 12) {
+                if let githubURL = URL(string: "https://github.com/bbarbosa85/mac-voice-todoer") {
+                    Link("GitHub", destination: githubURL)
+                        .font(.caption.weight(.medium))
+                }
+                Text("·").foregroundStyle(.tertiary)
+                if let siteURL = URL(string: "https://bbarbosa85.github.io/mac-voice-todoer/") {
+                    Link("Website", destination: siteURL)
+                        .font(.caption.weight(.medium))
+                }
+            }
+        }
+        .padding(.vertical, 28)
+        .frame(maxWidth: .infinity)
     }
 
     private var validReviewedTasks: [TodoTask] {
@@ -1247,63 +1494,3 @@ struct MenuBarContentView: View {
     }
 }
 
-/// Blue horizontal insertion indicator with a left dot for drag-to-reorder.
-struct DropInsertionLine: View {
-    var body: some View {
-        HStack(spacing: 0) {
-            Circle()
-                .fill(Color.accentColor)
-                .frame(width: 7, height: 7)
-            Rectangle()
-                .fill(Color.accentColor)
-                .frame(height: 2)
-        }
-        .allowsHitTesting(false)
-    }
-}
-
-/// Icon button with a reliable hover tooltip inside NSPopover.
-struct ActionIconButton: View {
-    let systemName: String
-    let tint: Color
-    let tooltip: String
-    let action: () -> Void
-
-    @State private var isHovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 13))
-                .foregroundStyle(tint)
-                .frame(width: 24, height: 24)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering in
-            isHovering = hovering
-        }
-        .overlay(alignment: .top) {
-            if isHovering {
-                Text(tooltip)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.primary)
-                    .fixedSize()
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(Color(nsColor: .controlBackgroundColor))
-                            .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5)
-                    )
-                    .offset(y: -26)
-                    .allowsHitTesting(false)
-                    .zIndex(100)
-            }
-        }
-    }
-}

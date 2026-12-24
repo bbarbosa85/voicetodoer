@@ -8,39 +8,47 @@ final class TaskStore {
     private(set) var tasks: [TodoTask] = []
     private let fileURL: URL
 
-    init() {
-        let appSupport = FileManager.default.urls(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask
-        ).first ?? FileManager.default.temporaryDirectory
+    init(storageURL: URL? = nil) {
+        if let storageURL {
+            self.fileURL = storageURL
+        } else {
+            let appSupport = FileManager.default.urls(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask
+            ).first ?? FileManager.default.temporaryDirectory
 
-        let folder = appSupport.appendingPathComponent("VoiceTodoer", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        self.fileURL = folder.appendingPathComponent("tasks.json")
+            let folder = appSupport.appendingPathComponent("VoiceTodoer", isDirectory: true)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            self.fileURL = folder.appendingPathComponent("tasks.json")
+        }
         load()
     }
 
     var todoTasks: [TodoTask] {
-        tasks.filter { $0.status == .todo }
+        tasks.filter { !$0.isArchived && $0.status == .todo }
     }
 
     var doingTasks: [TodoTask] {
-        tasks.filter { $0.status == .doing }
+        tasks.filter { !$0.isArchived && $0.status == .doing }
     }
 
-    /// All active (non-done) tasks for the Menu Bar badge counter.
+    /// All active (non-done, non-archived) tasks for the Menu Bar badge counter.
     var activeTasks: [TodoTask] {
-        tasks.filter { $0.status != .done }
+        tasks.filter { !$0.isArchived && $0.status != .done }
     }
 
     var scheduledTasks: [TodoTask] {
         tasks
-            .filter { $0.status != .done && $0.dueDate != nil }
+            .filter { !$0.isArchived && $0.status != .done && $0.dueDate != nil }
             .sorted { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) }
     }
 
     var doneTasks: [TodoTask] {
-        tasks.filter { $0.status == .done }
+        tasks.filter { !$0.isArchived && $0.status == .done }
+    }
+
+    var archivedTasks: [TodoTask] {
+        tasks.filter { $0.isArchived }
     }
 
     func addTasks(_ newTasks: [TodoTask]) {
@@ -115,6 +123,13 @@ final class TaskStore {
         setStatus(nextStatus, for: task.id)
     }
 
+    func setNotes(_ notes: String?, for taskID: UUID) {
+        guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return }
+        let trimmed = notes?.trimmingCharacters(in: .whitespacesAndNewlines)
+        tasks[index].notes = (trimmed?.isEmpty == false) ? trimmed : nil
+        save()
+    }
+
     func setDueDate(_ dueDate: Date?, for taskID: UUID) {
         guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return }
         tasks[index].dueDate = dueDate
@@ -128,7 +143,24 @@ final class TaskStore {
     }
 
     func clearDone() {
-        tasks.removeAll { $0.status == .done }
+        tasks.removeAll { !$0.isArchived && $0.status == .done }
+        save()
+    }
+
+    func archiveTask(_ taskID: UUID) {
+        guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return }
+        tasks[index].isArchived = true
+        save()
+    }
+
+    func unarchiveTask(_ taskID: UUID) {
+        guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return }
+        tasks[index].isArchived = false
+        save()
+    }
+
+    func clearArchived() {
+        tasks.removeAll { $0.isArchived }
         save()
     }
 

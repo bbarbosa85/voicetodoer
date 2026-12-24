@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import SwiftUI
 
 /// Inline Preferences & Initial Setup view rendered directly inside the Menu Bar popover.
@@ -7,6 +8,7 @@ struct PreferencesContentView: View {
     let isFirstRun: Bool
     let onClose: () -> Void
     let onRetentionChanged: () -> Void
+    let onShortcutsChanged: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -50,6 +52,36 @@ struct PreferencesContentView: View {
                     .frame(width: 185, alignment: .trailing)
                     .onChange(of: settings.doneRetentionDays) { _, _ in
                         onRetentionChanged()
+                    }
+                }
+
+                Divider()
+
+                HStack {
+                    Text("Launch at Login")
+                        .font(.system(size: 12.5))
+                    Spacer()
+                    Toggle("", isOn: $settings.launchAtLogin)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                }
+
+                HStack {
+                    Text("Voice Shortcut")
+                        .font(.system(size: 12.5))
+                    Spacer()
+                    ShortcutRecorderButton(shortcut: $settings.voiceShortcut) {
+                        onShortcutsChanged()
+                    }
+                }
+
+                HStack {
+                    Text("Text Shortcut")
+                        .font(.system(size: 12.5))
+                    Spacer()
+                    ShortcutRecorderButton(shortcut: $settings.textShortcut) {
+                        onShortcutsChanged()
                     }
                 }
             }
@@ -170,5 +202,64 @@ struct PreferencesContentView: View {
                 }
             }
         }
+    }
+}
+
+/// Interactive button to record a global keyboard shortcut.
+private struct ShortcutRecorderButton: View {
+    @Binding var shortcut: HotkeyShortcut
+    let onChanged: () -> Void
+
+    @State private var isRecording = false
+    @State private var monitor: Any?
+
+    var body: some View {
+        Button {
+            if isRecording {
+                stopRecording()
+            } else {
+                startRecording()
+            }
+        } label: {
+            Text(isRecording ? "Press shortcut..." : shortcut.displayString)
+                .font(.system(size: 12, weight: .medium))
+                .frame(minWidth: 96)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .tint(isRecording ? .accentColor : nil)
+        .onDisappear {
+            stopRecording()
+        }
+    }
+
+    private func startRecording() {
+        isRecording = true
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            if event.keyCode == 53 { // Esc cancels
+                stopRecording()
+                return nil
+            }
+            let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+            var carbonMods: UInt32 = 0
+            if flags.contains(.command) { carbonMods |= UInt32(cmdKey) }
+            if flags.contains(.option) { carbonMods |= UInt32(optionKey) }
+            if flags.contains(.control) { carbonMods |= UInt32(controlKey) }
+            if flags.contains(.shift) { carbonMods |= UInt32(shiftKey) }
+
+            guard carbonMods != 0 else { return nil }
+            shortcut = HotkeyShortcut(keyCode: UInt32(event.keyCode), modifiers: carbonMods)
+            onChanged()
+            stopRecording()
+            return nil
+        }
+    }
+
+    private func stopRecording() {
+        if let monitor {
+            NSEvent.removeMonitor(monitor)
+            self.monitor = nil
+        }
+        isRecording = false
     }
 }

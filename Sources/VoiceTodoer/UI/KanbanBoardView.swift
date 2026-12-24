@@ -10,6 +10,7 @@ struct KanbanBoardView: View {
     }
 
     @Bindable var store: TaskStore
+    var searchText: String = ""
     let onEdit: (TodoTask) -> Void
 
     @State private var scopeFilter: ScopeFilter = .today
@@ -19,6 +20,11 @@ struct KanbanBoardView: View {
     @State private var dropTargetTaskID: UUID?
     @State private var schedulingTask: TodoTask?
     @State private var contextScheduleDate: Date = Calendar.current.startOfDay(for: Date())
+    @State private var noteEditingTask: TodoTask?
+    @State private var draftNoteText: String = ""
+    @State private var inlineEditingTaskID: UUID?
+    @State private var inlineEditingTitle: String = ""
+    @FocusState private var isInlineEditFocused: Bool
 
     var body: some View {
         VStack(spacing: 10) {
@@ -73,6 +79,31 @@ struct KanbanBoardView: View {
                     Button("Save") {
                         store.setDueDate(Calendar.current.startOfDay(for: contextScheduleDate), for: task.id)
                         schedulingTask = nil
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+            }
+            .padding(12)
+        }
+        .popover(item: $noteEditingTask, arrowEdge: .trailing) { task in
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Task Note")
+                    .font(.caption.bold())
+                TextField("Add a short note...", text: $draftNoteText, axis: .vertical)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(size: 12))
+                    .lineLimit(2...4)
+                    .frame(width: 240)
+                HStack {
+                    Button("Cancel") {
+                        noteEditingTask = nil
+                    }
+                    .controlSize(.small)
+                    Spacer()
+                    Button("Save") {
+                        store.setNotes(draftNoteText, for: task.id)
+                        noteEditingTask = nil
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
@@ -201,12 +232,36 @@ struct KanbanBoardView: View {
     @ViewBuilder
     private func kanbanCard(task: TodoTask, columnTint: Color) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(task.title)
-                .font(.system(size: 12.5))
-                .strikethrough(task.status == .done)
-                .foregroundStyle(task.status == .done ? .secondary : .primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if inlineEditingTaskID == task.id {
+                TextField("Task title...", text: $inlineEditingTitle)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(size: 12.5))
+                    .focused($isInlineEditFocused)
+                    .onSubmit {
+                        let trimmed = inlineEditingTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !trimmed.isEmpty {
+                            store.updateTask(task, title: trimmed, dueDate: task.dueDate, category: task.category)
+                        }
+                        inlineEditingTaskID = nil
+                    }
+                    .onExitCommand {
+                        inlineEditingTaskID = nil
+                    }
+            } else {
+                Text(task.title)
+                    .font(.system(size: 12.5))
+                    .strikethrough(task.status == .done)
+                    .foregroundStyle(task.status == .done ? .secondary : .primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                if let notes = task.notes, !notes.isEmpty {
+                    Text(notes)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
 
             HStack(spacing: 5) {
                 // Status chip colored to match its tab
@@ -219,7 +274,7 @@ struct KanbanBoardView: View {
 
                 // Scheduled date chip (Today = gray, other dates = orange)
                 if let dueDate = task.dueDate, task.status != .done {
-                    kanbanDateChip(for: dueDate)
+                    TaskDateChip(dueDate: dueDate, fontSize: 9.5)
                 }
 
                 Spacer()
@@ -272,76 +327,25 @@ struct KanbanBoardView: View {
         } isTargeted: { hovering in
             dropTargetTaskID = hovering ? task.id : (dropTargetTaskID == task.id ? nil : dropTargetTaskID)
         }
-        .contextMenu {
-            if task.status != .todo {
-                Button {
-                    store.setStatus(.todo, for: task.id)
-                } label: {
-                    Label("Move to To Do", systemImage: "tray.full")
+        .taskContextMenu(
+            for: task,
+            store: store,
+            onEdit: {
+                inlineEditingTaskID = task.id
+                inlineEditingTitle = task.title
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                    isInlineEditFocused = true
                 }
+            },
+            onEditNote: {
+                draftNoteText = task.notes ?? ""
+                noteEditingTask = task
+            },
+            onScheduleCustomDate: {
+                contextScheduleDate = task.dueDate ?? Calendar.current.startOfDay(for: Date())
+                schedulingTask = task
             }
-            if task.status != .doing {
-                Button {
-                    store.setStatus(.doing, for: task.id)
-                } label: {
-                    Label("Move to Doing", systemImage: "bolt.fill")
-                }
-            }
-            if task.status != .done {
-                Button {
-                    store.setStatus(.done, for: task.id)
-                } label: {
-                    Label("Mark as Done", systemImage: "checkmark.circle")
-                }
-            }
-            Divider()
-            Menu {
-                Button {
-                    store.setDueDate(Calendar.current.startOfDay(for: Date()), for: task.id)
-                } label: {
-                    Label("Today", systemImage: "sun.max")
-                }
-                Button {
-                    let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))
-                    store.setDueDate(tomorrow, for: task.id)
-                } label: {
-                    Label("Tomorrow", systemImage: "sunrise")
-                }
-                Button {
-                    let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: Calendar.current.startOfDay(for: Date()))
-                    store.setDueDate(nextWeek, for: task.id)
-                } label: {
-                    Label("Next Week", systemImage: "calendar")
-                }
-                Button {
-                    contextScheduleDate = task.dueDate ?? Calendar.current.startOfDay(for: Date())
-                    schedulingTask = task
-                } label: {
-                    Label("Choose Date...", systemImage: "calendar.badge.plus")
-                }
-                if task.dueDate != nil {
-                    Divider()
-                    Button {
-                        store.setDueDate(nil, for: task.id)
-                    } label: {
-                        Label("Remove Date", systemImage: "xmark.circle")
-                    }
-                }
-            } label: {
-                Label("Schedule", systemImage: "calendar")
-            }
-            Button {
-                onEdit(task)
-            } label: {
-                Label("Edit Task", systemImage: "pencil")
-            }
-            Divider()
-            Button(role: .destructive) {
-                store.delete(task)
-            } label: {
-                Label("Delete Task", systemImage: "trash")
-            }
-        }
+        )
     }
 
     @ViewBuilder
@@ -358,7 +362,13 @@ struct KanbanBoardView: View {
     }
 
     private func filteredTasks(for status: TaskStatus) -> [TodoTask] {
-        let base = store.tasks.filter { $0.status == status }
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = store.tasks.filter { task in
+            guard !task.isArchived && task.status == status else { return false }
+            if query.isEmpty { return true }
+            return task.title.localizedCaseInsensitiveContains(query)
+                || (task.notes?.localizedCaseInsensitiveContains(query) ?? false)
+        }
         switch scopeFilter {
         case .all:
             return base
@@ -372,7 +382,7 @@ struct KanbanBoardView: View {
                 if let due = task.dueDate {
                     return calendar.isDateInToday(due)
                 }
-                return task.status == .doing
+                return true
             }
         }
     }

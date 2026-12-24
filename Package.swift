@@ -13,6 +13,11 @@ let package = Package(
         .executableTarget(
             name: "VoiceTodoer",
             path: "Sources/VoiceTodoer"
+        ),
+        .testTarget(
+            name: "VoiceTodoerTests",
+            dependencies: ["VoiceTodoer"],
+            path: "Tests/VoiceTodoerTests"
         )
     ]
 )
