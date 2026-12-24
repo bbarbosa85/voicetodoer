@@ -13,20 +13,49 @@
 <style>
   body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
   h1, h2, h3, .brand { font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif; }
-  .dl-wrap { max-width: 780px; margin: 0 auto; padding: 64px 24px 88px; }
-  .dl-hero { text-align: center; margin-bottom: 44px; }
-  .dl-hero h1 { font-size: 40px; letter-spacing: -0.025em; margin-bottom: 12px; }
-  .dl-hero p { color: var(--muted); font-size: 16.5px; margin-bottom: 24px; }
-  .dl-status { color: var(--accent); font-weight: 600; }
-  .dl-card {
+  .dl-wrap { max-width: 820px; margin: 0 auto; padding: 56px 24px 88px; }
+  .dl-hero {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 38px 28px;
+    border-radius: 18px;
+    background: radial-gradient(circle at top, rgba(48,209,88,0.15), rgba(255,255,255,0.02) 72%);
+    border: 1px solid rgba(48,209,88,0.28);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+  }
+  .dl-hero h1 { font-size: 38px; letter-spacing: -0.025em; margin-bottom: 14px; }
+  .dl-hero p { color: var(--muted); font-size: 16.5px; margin-bottom: 28px; }
+  .dl-status { color: #30d158; font-weight: 700; }
+  .dl-card h2 { font-size: 22px; margin-bottom: 18px; }
+  .install-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .install-step {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 24px 26px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  .dl-card h2 { font-size: 21px; margin-bottom: 14px; }
-  .dl-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 12px; color: var(--muted); font-size: 15px; line-height: 1.55; }
-  .dl-steps strong { color: var(--text); }
+  .install-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(48,209,88,0.15);
+    color: #30d158;
+    border: 1px solid rgba(48,209,88,0.3);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .install-step h3 { font-size: 16px; margin: 0; }
+  .install-step p { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 0; }
+  @media (max-width: 680px) { .install-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -58,12 +87,28 @@
 
   <section class="dl-card">
     <h2>Installing on macOS</h2>
-    <ol class="dl-steps">
-      <li><strong>Open the DMG:</strong> Double-click <strong>VoiceTodoer.dmg</strong> and drag <strong>VoiceTodoer.app</strong> into your <strong>Applications</strong> folder.</li>
-      <li><strong>Allow the app to open (Gatekeeper):</strong> Because VoiceTodoer is distributed outside the Mac App Store, macOS may ask for confirmation on first launch. Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> (or right-click the app → <strong>Open</strong>).</li>
-      <li><strong>Grant permissions:</strong> When prompted, allow <strong>Microphone</strong> and <strong>Speech Recognition</strong> so VoiceTodoer can transcribe your voice 100% locally on-device.</li>
-      <li><strong>Start dictating:</strong> Press <kbd>⌥Z</kbd> anywhere to dictate a task, <kbd>⌥X</kbd> to type one, or <kbd>⌥A</kbd> to open your list.</li>
-    </ol>
+    <div class="install-grid">
+      <div class="install-step">
+        <div class="install-num">1</div>
+        <h3>Open the DMG</h3>
+        <p>Double-click <strong>VoiceTodoer.dmg</strong> and drag <strong>VoiceTodoer.app</strong> into your <strong>Applications</strong> folder.</p>
+      </div>
+      <div class="install-step">
+        <div class="install-num">2</div>
+        <h3>Allow in Gatekeeper</h3>
+        <p>On first launch, go to <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong> (or right-click → <strong>Open</strong>).</p>
+      </div>
+      <div class="install-step">
+        <div class="install-num">3</div>
+        <h3>Grant Permissions</h3>
+        <p>Allow <strong>Microphone</strong> and <strong>Speech Recognition</strong> so VoiceTodoer transcribes your voice 100% locally on-device.</p>
+      </div>
+      <div class="install-step">
+        <div class="install-num">4</div>
+        <h3>Start Dictating</h3>
+        <p>Press <kbd>⌥Z</kbd> anywhere to dictate, <kbd>⌥X</kbd> to type a task, or <kbd>⌥A</kbd> to open your list.</p>
+      </div>
+    </div>
   </section>
 </main>
 
