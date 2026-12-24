@@ -1345,9 +1345,9 @@ struct MenuBarContentView: View {
         }
 
         if startDictating {
-            parserService.prewarm(localeIdentifier: settings.selectedLocaleIdentifier)
+            parserService.prewarm(localeIdentifier: settings.effectiveLocaleIdentifier)
             Task {
-                await speechService.startRecording(localeIdentifier: settings.selectedLocaleIdentifier)
+                await speechService.startRecording(localeIdentifier: settings.effectiveLocaleIdentifier)
             }
         }
     }
@@ -1382,7 +1382,7 @@ struct MenuBarContentView: View {
             dictationBaseText = draftText.trimmingCharacters(in: .whitespacesAndNewlines)
             usedDictationInComposer = true
             Task {
-                await speechService.startRecording(localeIdentifier: settings.selectedLocaleIdentifier)
+                await speechService.startRecording(localeIdentifier: settings.effectiveLocaleIdentifier)
             }
         }
     }
@@ -1403,7 +1403,7 @@ struct MenuBarContentView: View {
 
         // Etapa 2: Tanto texto digitado quanto ditado passam pela LLM local antes da revisão
         isProcessing = true
-        let locale = settings.selectedLocaleIdentifier
+        let locale = settings.effectiveLocaleIdentifier
         Task {
             let parsed = await parserService.parseTasks(from: trimmed, localeIdentifier: locale)
             // Aplica a data escolhida no dropdown quando a entrada não especificou outra data
