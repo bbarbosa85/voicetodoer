@@ -16,21 +16,23 @@
   .dl-wrap { max-width: 820px; margin: 0 auto; padding: 56px 24px 88px; }
   .dl-hero {
     text-align: center;
-    margin-bottom: 48px;
-    padding: 38px 28px;
+    margin-bottom: 28px;
+    padding: 36px 28px;
     border-radius: 18px;
     background: radial-gradient(circle at top, rgba(48,209,88,0.15), rgba(255,255,255,0.02) 72%);
     border: 1px solid rgba(48,209,88,0.28);
     box-shadow: 0 20px 50px rgba(0,0,0,0.28);
   }
-  .dl-hero h1 { font-size: 38px; letter-spacing: -0.025em; margin-bottom: 14px; }
-  .dl-hero p { color: var(--muted); font-size: 16.5px; margin-bottom: 28px; }
+  .dl-hero h1 { font-size: 38px; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .dl-hero p { color: var(--muted); font-size: 16.5px; margin-bottom: 0; }
+  .dl-actions-wrap { text-align: center; margin-bottom: 48px; }
+  .dl-actions-wrap .actions { justify-content: center; gap: 18px; }
   .dl-status { color: #30d158; font-weight: 700; }
   .dl-card h2 { font-size: 22px; margin-bottom: 18px; }
   .install-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
   .install-step {
     background: var(--surface);
@@ -78,7 +80,10 @@
   <div class="dl-hero">
     <h1>Downloading VoiceTodoer…</h1>
     <p id="dl-msg">Your download will start automatically in <span class="dl-status" id="dl-count">3</span> seconds.</p>
-    <div class="actions" style="justify-content:center">
+  </div>
+
+  <div class="dl-actions-wrap">
+    <div class="actions">
       <a class="btn primary" id="dl-btn" href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">Download Now (VoiceTodoer.dmg)</a>
       <a class="btn" href="docs.html">View Shortcuts</a>
     </div>
