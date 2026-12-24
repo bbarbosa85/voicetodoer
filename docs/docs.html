@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation — VoiceTodoer</title>
+<meta name="description" content="How to install VoiceTodoer on macOS, grant permissions, and use all default keyboard shortcuts.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+  h1, h2, h3, .brand { font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif; }
+  .docs-wrap { max-width: 820px; margin: 0 auto; padding: 56px 24px 80px; }
+  .docs-wrap h1 { font-size: 40px; letter-spacing: -0.025em; margin-bottom: 10px; }
+  .docs-wrap .lead { color: var(--muted); font-size: 17px; margin-bottom: 40px; }
+  .docs-section { margin-bottom: 48px; }
+  .docs-section h2 { font-size: 22px; margin-bottom: 14px; color: var(--text); }
+  .docs-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .docs-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 12px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .docs-steps strong { color: var(--text); }
+  .shortcut-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .shortcut-table th, .shortcut-table td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .shortcut-table th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .shortcut-table tr:last-child td { border-bottom: none; }
+  .shortcut-table td:first-child { width: 165px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/icon.svg" alt="VoiceTodoer icon" width="24" height="24">
+      <span>VoiceTodoer</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html#overview">Overview</a>
+      <a href="index.html#how">How it works</a>
+      <a href="docs.html" style="color:var(--text)">Docs</a>
+      <a class="nav-cta" href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">Download</a>
+    </div>
+  </div>
+</nav>
+
+<main class="docs-wrap">
+  <h1>Documentation</h1>
+  <p class="lead">Everything you need to install VoiceTodoer on macOS and navigate your tasks without touching the mouse.</p>
+
+  <section class="docs-section" id="install">
+    <h2>1. Installing on macOS</h2>
+    <div class="docs-card">
+      <ol class="docs-steps">
+        <li><strong>Download the DMG:</strong> Grab the latest <a href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">VoiceTodoer.dmg</a> and drag <strong>VoiceTodoer.app</strong> into your <strong>Applications</strong> folder.</li>
+        <li><strong>Allow the app to open (Gatekeeper):</strong> Because VoiceTodoer is distributed outside the Mac App Store, macOS may ask for confirmation on first launch. Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> (or right-click the app → <strong>Open</strong>).</li>
+        <li><strong>Grant permissions:</strong> When prompted, allow <strong>Microphone</strong> and <strong>Speech Recognition</strong> so VoiceTodoer can transcribe your voice 100% locally on-device.</li>
+        <li><strong>Auto-updates:</strong> VoiceTodoer checks GitHub Releases on launch, or you can click <strong>Check for Updates…</strong> in the gear menu anytime.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="docs-section" id="global-shortcuts">
+    <h2>2. Global Shortcuts</h2>
+    <div class="docs-card">
+      <table class="shortcut-table">
+        <thead>
+          <tr><th>Shortcut</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>⌥Z</kbd></td><td>Dictate a new task by voice anywhere on your Mac</td></tr>
+          <tr><td><kbd>⌥X</kbd></td><td>Quickly type a new task anywhere on your Mac</td></tr>
+          <tr><td><kbd>⌥A</kbd></td><td>Open the VoiceTodoer task list</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;font-size:13px;color:var(--muted)">All global shortcuts can be customized in <strong>Settings</strong> (<kbd>⌘,</kbd>).</p>
+    </div>
+  </section>
+
+  <section class="docs-section" id="app-shortcuts">
+    <h2>3. In-App Keyboard Navigation</h2>
+    <div class="docs-card">
+      <table class="shortcut-table">
+        <thead>
+          <tr><th>Shortcut</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Move selection up and down through tasks</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Complete or reopen the selected task</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Edit the selected task inline</td></tr>
+          <tr><td><kbd>⌥←</kbd> / <kbd>⌥→</kbd></td><td>Move selected task between <strong>To Do</strong>, <strong>Doing</strong>, and <strong>Done</strong></td></tr>
+          <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Switch between <strong>To Do</strong>, <strong>Doing</strong>, and <strong>Done</strong> tabs (List view)</td></tr>
+          <tr><td><kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd></td><td>Switch between <strong>List</strong>, <strong>Kanban</strong>, and <strong>Calendar</strong> views</td></tr>
+          <tr><td><kbd>⌘F</kbd></td><td>Search tasks</td></tr>
+          <tr><td><kbd>⌘,</kbd></td><td>Open Settings / Preferences</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>
