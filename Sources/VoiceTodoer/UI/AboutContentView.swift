@@ -26,7 +26,7 @@ struct AboutContentView: View {
                         .font(.caption.weight(.medium))
                 }
                 Text("·").foregroundStyle(.tertiary)
-                if let siteURL = URL(string: "https://bbarbosa85.github.io/voicetodoer/") {
+                if let siteURL = URL(string: "https://voicetodoer.batora.net") {
                     Link("Website", destination: siteURL)
                         .font(.caption.weight(.medium))
                 }

@@ -2,6 +2,8 @@
 
 A native, **100% local & offline** macOS Menu Bar to-do app with voice dictation, on-device AI task parsing, List & Mini Kanban views, and zero cloud dependencies.
 
+**Website:** [voicetodoer.batora.net](https://voicetodoer.batora.net)
+
 ## Download
 
 **[Download VoiceTodoer.dmg (Latest Release)](https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg)**
