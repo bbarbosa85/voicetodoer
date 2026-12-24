@@ -37,9 +37,8 @@ final class UpdateChecker {
         defer { isChecking = false }
 
         do {
-            var request = URLRequest(url: releasesAPI)
+            var request = URLRequest(url: releasesAPI, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 10)
             request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            request.timeoutInterval = 10
 
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
@@ -74,7 +73,75 @@ final class UpdateChecker {
     }
 
     func openDownload() {
-        NSWorkspace.shared.open(downloadURL ?? fallbackDownloadURL)
+        let url = downloadURL ?? fallbackDownloadURL
+        Task {
+            await downloadAndInstall(from: url)
+        }
+    }
+
+    private func downloadAndInstall(from url: URL) async {
+        do {
+            let (tempFileURL, response) = try await URLSession.shared.download(from: url)
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+                NSWorkspace.shared.open(url)
+                return
+            }
+
+            let dmgURL = FileManager.default.temporaryDirectory.appendingPathComponent("VoiceTodoer-update.dmg")
+            try? FileManager.default.removeItem(at: dmgURL)
+            try FileManager.default.moveItem(at: tempFileURL, to: dmgURL)
+
+            let mountPoint = FileManager.default.temporaryDirectory.appendingPathComponent("VoiceTodoer-mount-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: mountPoint, withIntermediateDirectories: true)
+
+            let attach = Process()
+            attach.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+            attach.arguments = ["attach", dmgURL.path, "-mountpoint", mountPoint.path, "-nobrowse", "-quiet"]
+            try attach.run()
+            attach.waitUntilExit()
+
+            guard attach.terminationStatus == 0 else {
+                NSWorkspace.shared.open(url)
+                return
+            }
+
+            defer {
+                let detach = Process()
+                detach.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+                detach.arguments = ["detach", mountPoint.path, "-quiet"]
+                try? detach.run()
+                detach.waitUntilExit()
+                try? FileManager.default.removeItem(at: dmgURL)
+                try? FileManager.default.removeItem(at: mountPoint)
+            }
+
+            let sourceApp = mountPoint.appendingPathComponent("VoiceTodoer.app")
+            let targetApp = Bundle.main.bundleURL
+            guard FileManager.default.fileExists(atPath: sourceApp.path) else {
+                NSWorkspace.shared.open(url)
+                return
+            }
+
+            let backupApp = FileManager.default.temporaryDirectory.appendingPathComponent("VoiceTodoer-old-\(UUID().uuidString).app")
+            try? FileManager.default.removeItem(at: backupApp)
+            try FileManager.default.moveItem(at: targetApp, to: backupApp)
+            do {
+                try FileManager.default.copyItem(at: sourceApp, to: targetApp)
+                try? FileManager.default.removeItem(at: backupApp)
+            } catch {
+                try? FileManager.default.moveItem(at: backupApp, to: targetApp)
+                showAlert(title: "Update Failed", message: error.localizedDescription)
+                return
+            }
+
+            let relaunch = Process()
+            relaunch.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            relaunch.arguments = ["-n", targetApp.path]
+            try? relaunch.run()
+            NSApp.terminate(nil)
+        } catch {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     private var updateWindow: NSWindow?
@@ -83,7 +150,7 @@ final class UpdateChecker {
         presentCenteredDialog(
             title: "Update Available (v\(version))",
             message: "A newer version of VoiceTodoer is available. Download the latest DMG to update.",
-            primaryTitle: "Download Update",
+            primaryTitle: "Download & Install",
             secondaryTitle: "Later",
             onPrimary: { [weak self] in self?.openDownload() }
         )
