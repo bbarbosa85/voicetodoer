@@ -8,6 +8,11 @@
 <link rel="icon" href="assets/icon.svg">
 <link rel="stylesheet" href="assets/site.css">
 <style>
+  .hero {
+    overflow: visible !important;
+    position: relative;
+    z-index: 2;
+  }
   .hero-grid {
     display: grid;
     grid-template-columns: 1fr 1.12fr;
@@ -45,7 +50,7 @@
   }
   .hero-actions {
     justify-content: flex-start;
-    margin-top: 38px;
+    margin-top: 56px;
   }
   .hero-meta {
     text-align: center;
@@ -67,13 +72,18 @@
     transition: transform 0.35s ease;
     margin-bottom: -72px;
     position: relative;
-    z-index: 2;
+    z-index: 10;
   }
   .vt-iso:hover {
     transform: perspective(1100px) rotateY(-4deg) rotateX(2deg) rotateZ(0deg);
   }
   @media (max-width: 860px) {
-    .hero-grid { grid-template-columns: 1fr; text-align: center; }
+    .hero {
+    overflow: visible !important;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-grid { grid-template-columns: 1fr; text-align: center; }
     .hero-list li { justify-content: center; }
     .hero-actions { justify-content: center; }
     .hero-meta { text-align: center; }
