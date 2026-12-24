@@ -24,7 +24,8 @@
     border: 1px solid rgba(48,209,88,0.28);
     box-shadow: 0 20px 50px rgba(0,0,0,0.28);
   }
-  .dl-hero p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0; }
+  .dl-hero p { color: var(--muted); font-size: 18px; line-height: 1.6; margin: 0; }
+  .dl-sub { font-size: 14px; color: var(--muted); display: inline-block; }
   .dl-actions-wrap { text-align: center; margin-bottom: 30px; }
   .dl-actions-wrap .actions { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; }
   .dl-status { color: #30d158; font-weight: 700; font-size: 19px; display: inline-block; margin-bottom: 4px; }
@@ -155,7 +156,7 @@
         countEl.textContent = String(seconds);
       } else {
         clearInterval(timer);
-        msgEl.innerHTML = '<span class="dl-status">Your download has started!</span><br>If it didn’t start automatically, click the button below.';
+        msgEl.innerHTML = '<span class="dl-status">Your download has started!</span><br><span class="dl-sub">If it didn’t start automatically, click the button below.</span>';
         window.location.href = dmgUrl;
       }
     }, 1000);
