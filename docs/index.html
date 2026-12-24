@@ -15,7 +15,7 @@
     color: #f4f4f5;
     border: 1px solid rgba(255,255,255,0.14);
     border-radius: 16px;
-    box-shadow: 0 28px 64px rgba(0,0,0,0.48), 0 0 0 1px rgba(48,209,88,0.12);
+    box-shadow: 0 28px 64px rgba(0,0,0,0.48), 0 0 44px rgba(48,209,88,0.14), 0 0 0 1px rgba(48,209,88,0.18);
     overflow: hidden;
     text-align: left;
   }
@@ -255,11 +255,11 @@
       <p class="sub">Three steps, all inside a single menu bar popover.</p>
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:48px;margin-top:36px">
+    <div style="display:flex;flex-direction:column;gap:72px;margin-top:48px">
       <!-- Step 1: Trigger anywhere -->
       <div class="split">
         <div class="text">
-          <h3>1. Trigger anywhere</h3>
+          <h3><span style="color:var(--accent)">1.</span> Trigger anywhere</h3>
           <p>Press <kbd>⌥Z</kbd> for voice or <kbd>⌥X</kbd> for text from any app. The menu bar popover opens with the input focused and ready to capture.</p>
           <ul>
             <li>60-second on-device dictation with live progress bar.</li>
@@ -301,7 +301,7 @@
       <!-- Step 2: Review & edit -->
       <div class="split flip">
         <div class="text">
-          <h3>2. Review &amp; edit</h3>
+          <h3><span style="color:var(--accent)">2.</span> Review &amp; edit</h3>
           <p>On-device Apple Intelligence splits your speech into clean, actionable tasks with dates—ready to tweak before adding.</p>
           <ul>
             <li>Edit any parsed title inline or remove unwanted items.</li>
@@ -344,7 +344,7 @@
       <!-- Step 3: Focus & finish -->
       <div class="split">
         <div class="text">
-          <h3>3. Focus &amp; finish</h3>
+          <h3><span style="color:var(--accent)">3.</span> Focus &amp; finish</h3>
           <p>Organize in <strong>List</strong>, <strong>Kanban</strong>, or <strong>Calendar</strong>. Drag tasks into <strong>Doing</strong> while you work, then mark them <strong>Done</strong> with a satisfying chime.</p>
           <ul>
             <li>Overdue items stand out in red at the top of To Do.</li>
@@ -389,11 +389,11 @@
 </section>
 
 <footer>
-  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:28px 0;font-size:13px;opacity:.75">
-    <span>VoiceTodoer · 100% local macOS Menu Bar app</span>
-    <div style="display:flex;gap:16px">
-      <a href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">Download DMG</a>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:30px 0;font-size:13px">
+    <span style="opacity:.75">VoiceTodoer · 100% local macOS Menu Bar app</span>
+    <div style="display:flex;align-items:center;gap:16px">
       <a href="https://github.com/bbarbosa85/voicetodoer">GitHub</a>
+      <a class="btn primary small" href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">Download for macOS</a>
     </div>
   </div>
 </footer>
