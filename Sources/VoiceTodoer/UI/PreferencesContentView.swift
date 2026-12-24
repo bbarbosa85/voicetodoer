@@ -22,7 +22,7 @@ struct PreferencesContentView: View {
                 }
             }
 
-            // Card 1: Language & Auto-clear
+            // Card 1: Dictation Language & System Permissions / Diagnostics
             settingsCard {
                 HStack {
                     Text("Dictation Language")
@@ -40,7 +40,36 @@ struct PreferencesContentView: View {
                     .frame(width: 185, alignment: .trailing)
                 }
 
-                HStack {
+                Divider()
+
+                diagnosticRow(
+                    title: "Offline Dictation (\(settings.selectedLanguageName))",
+                    isReady: settings.isOnDeviceSpeechReady,
+                    readyLabel: "Ready",
+                    pendingLabel: "Setup needed",
+                    accent: .orange,
+                    helpText: "Enable Dictation and download this language in System Settings → Keyboard → Dictation → Languages.",
+                    actionTitle: "Keyboard Settings",
+                    settingsURL: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
+                )
+
+                diagnosticRow(
+                    title: "Mac Local AI (Apple Intelligence)",
+                    isReady: settings.isLocalLLMReady,
+                    readyLabel: "Active",
+                    pendingLabel: "Optional",
+                    accent: .blue,
+                    helpText: "Enable Apple Intelligence to split dictated phrases into multiple tasks automatically.",
+                    actionTitle: "AI Settings",
+                    settingsURL: "x-apple.systempreferences:com.apple.Siri-Settings.extension"
+                )
+
+                Divider()
+
+                HStack(spacing: 12) {
+                    Text("Local Capabilities")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     Spacer()
                     Button("Install New Language…") {
                         if let url = URL(string: "https://voicetodoer.batora.net/docs.html#dictation-languages") {
@@ -49,8 +78,15 @@ struct PreferencesContentView: View {
                     }
                     .buttonStyle(.link)
                     .font(.system(size: 11.5))
+                    Button("Check Again") {
+                        settings.refreshReadiness()
+                    }
+                    .controlSize(.small)
                 }
+            }
 
+            // Card 2: Auto-clear Done tasks
+            settingsCard {
                 HStack {
                     Text("Auto-clear Done tasks")
                         .font(.system(size: 12.5))
@@ -69,7 +105,7 @@ struct PreferencesContentView: View {
                 }
             }
 
-            // Card 2: Launch at Login
+            // Card 3: Launch at Login
             settingsCard {
                 HStack {
                     Text("Launch at Login")
@@ -82,7 +118,7 @@ struct PreferencesContentView: View {
                 }
             }
 
-            // Card 3: Global Shortcuts
+            // Card 4: Global Shortcuts
             settingsCard {
                 HStack {
                     Text("Voice Shortcut")
@@ -111,53 +147,6 @@ struct PreferencesContentView: View {
                     }
                 }
             }
-
-            // Card 2: Unified Permissions & Local AI Diagnostics Card
-            VStack(alignment: .leading, spacing: 10) {
-                diagnosticRow(
-                    title: "Offline Dictation (\(settings.selectedLanguageName))",
-                    isReady: settings.isOnDeviceSpeechReady,
-                    readyLabel: "Ready",
-                    pendingLabel: "Setup needed",
-                    accent: .orange,
-                    helpText: "Enable Dictation and download this language in System Settings → Keyboard → Dictation → Languages.",
-                    actionTitle: "Keyboard Settings",
-                    settingsURL: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
-                )
-
-                diagnosticRow(
-                    title: "Mac Local AI (Apple Intelligence)",
-                    isReady: settings.isLocalLLMReady,
-                    readyLabel: "Active",
-                    pendingLabel: "Optional",
-                    accent: .blue,
-                    helpText: "Enable Apple Intelligence to split dictated phrases into multiple tasks automatically.",
-                    actionTitle: "AI Settings",
-                    settingsURL: "x-apple.systempreferences:com.apple.Siri-Settings.extension"
-                )
-
-                Divider()
-
-                HStack {
-                    Text("Local Capabilities")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Check Again") {
-                        settings.refreshReadiness()
-                    }
-                    .controlSize(.small)
-                }
-            }
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.primary.opacity(0.04))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-            )
 
             // Bottom-right primary action (only on first run)
             if isFirstRun {
