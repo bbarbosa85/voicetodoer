@@ -13,10 +13,44 @@
 <style>
   body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
   h1, h2, h3, .brand { font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif; }
-  .docs-wrap { max-width: 820px; margin: 0 auto; padding: 56px 24px 80px; }
+  .docs-wrap { max-width: 1020px; margin: 0 auto; padding: 56px 24px 80px; }
   .docs-wrap h1 { font-size: 40px; letter-spacing: -0.025em; margin-bottom: 10px; }
-  .docs-wrap .lead { color: var(--muted); font-size: 17px; margin-bottom: 40px; }
-  .docs-section { margin-bottom: 36px; padding: 0; }
+  .docs-wrap .lead { color: var(--muted); font-size: 17px; margin-bottom: 44px; }
+  .docs-layout {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 44px;
+    align-items: start;
+  }
+  .docs-toc {
+    position: sticky;
+    top: 88px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .docs-toc-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .docs-toc a {
+    display: block;
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .docs-toc a:hover { color: #30d158; }
+  @media (max-width: 860px) {
+    .docs-layout { grid-template-columns: 1fr; }
+    .docs-toc { position: static; order: -1; }
+  }
+  .docs-section { margin-bottom: 52px; padding: 0; }
   .docs-section h2 { font-size: 22px; margin-bottom: 14px; color: var(--text); }
   .docs-card {
     background: var(--surface);
@@ -88,7 +122,9 @@
   <h1>Documentation</h1>
   <p class="lead">Everything you need to install VoiceTodoer on macOS and navigate your tasks without touching the mouse.</p>
 
-  <section class="docs-section" id="install">
+  <div class="docs-layout">
+    <div>
+      <section class="docs-section" id="install">
     <h2>1. Installing on macOS</h2>
     <div class="install-grid">
       <div class="install-step">
@@ -159,6 +195,15 @@
       </table>
     </div>
   </section>
+    </div>
+
+    <aside class="docs-toc">
+      <div class="docs-toc-title">On this page</div>
+      <a href="#install">1. Installing on macOS</a>
+      <a href="#global-shortcuts">2. Global Shortcuts</a>
+      <a href="#app-shortcuts">3. In-App Navigation</a>
+    </aside>
+  </div>
 </main>
 
 <footer>
