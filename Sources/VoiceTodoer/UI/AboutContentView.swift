@@ -21,12 +21,12 @@ struct AboutContentView: View {
                 .padding(.horizontal, 24)
 
             HStack(spacing: 12) {
-                if let githubURL = URL(string: "https://github.com/bbarbosa85/mac-voice-todoer") {
+                if let githubURL = URL(string: "https://github.com/bbarbosa85/voicetodoer") {
                     Link("GitHub", destination: githubURL)
                         .font(.caption.weight(.medium))
                 }
                 Text("·").foregroundStyle(.tertiary)
-                if let siteURL = URL(string: "https://bbarbosa85.github.io/mac-voice-todoer/") {
+                if let siteURL = URL(string: "https://bbarbosa85.github.io/voicetodoer/") {
                     Link("Website", destination: siteURL)
                         .font(.caption.weight(.medium))
                 }

@@ -4,7 +4,7 @@ A native, **100% local & offline** macOS Menu Bar to-do app with voice dictation
 
 ## Download
 
-**[Download VoiceTodoer.dmg (Latest Release)](https://github.com/bbarbosa85/mac-voice-todoer/releases/latest/download/VoiceTodoer.dmg)**
+**[Download VoiceTodoer.dmg (Latest Release)](https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg)**
 
 > Open the `.dmg` and drag **VoiceTodoer** into your **Applications** folder.  
 > Requires **macOS 26.0+** (Apple Silicon recommended).
