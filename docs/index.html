@@ -8,9 +8,42 @@
 <link rel="icon" href="assets/icon.svg">
 <link rel="stylesheet" href="assets/site.css">
 <style>
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 38px;
+    align-items: center;
+    text-align: left;
+  }
+  .hero-list {
+    list-style: none;
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .hero-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-list .dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
   .vt-demo-wrap {
-    margin: 38px auto 0;
-    max-width: 760px;
+    margin: 0;
+    width: 100%;
     background: #1c1c1e;
     color: #f4f4f5;
     border: 1px solid rgba(255,255,255,0.14);
@@ -18,6 +51,18 @@
     box-shadow: 0 28px 64px rgba(0,0,0,0.48), 0 0 44px rgba(48,209,88,0.14), 0 0 0 1px rgba(48,209,88,0.18);
     overflow: hidden;
     text-align: left;
+  }
+  .vt-iso {
+    transform: perspective(1100px) rotateY(-12deg) rotateX(6deg) rotateZ(1deg);
+    transition: transform 0.35s ease;
+  }
+  .vt-iso:hover {
+    transform: perspective(1100px) rotateY(-4deg) rotateX(2deg) rotateZ(0deg);
+  }
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; text-align: center; }
+    .hero-list li { justify-content: center; }
+    .vt-iso, .vt-iso:hover { transform: none; }
   }
   .vt-topbar {
     display: flex;
@@ -169,10 +214,18 @@
 
 <header class="hero" id="top">
   <div class="wrap">
-    <h1><span>Speak</span> your tasks.</h1>
-    <p class="lead">Press <kbd>⌥Z</kbd> anywhere on your Mac to dictate tasks, split them with on-device Apple Intelligence, and organize in List, Kanban, or Calendar—100% offline.</p>
+    <div class="hero-grid">
+      <div>
+        <h1><span>Speak</span> your tasks.</h1>
+        <p class="lead" style="margin:0">Press <kbd>⌥Z</kbd> anywhere on your Mac to dictate tasks and organize them—100% offline.</p>
+        <ul class="hero-list">
+          <li><span class="dot">✓</span><span>On-device Speech &amp; Apple Intelligence parsing</span></li>
+          <li><span class="dot">✓</span><span>List, 3-column Kanban, and 2-column Calendar</span></li>
+          <li><span class="dot">✓</span><span>Zero accounts, zero cloud, instant sound feedback</span></li>
+        </ul>
+      </div>
 
-    <div class="vt-demo-wrap">
+      <div class="vt-demo-wrap vt-iso">
       <div class="vt-topbar">
         <span style="display:inline-flex;align-items:center;gap:7px">
           <img src="assets/icon.svg" alt="" width="16" height="16">
@@ -233,6 +286,7 @@
           <span class="vt-btn primary">Dictate (⌥Z)</span>
         </div>
       </div>
+    </div>
     </div>
   </div>
 </header>
