@@ -13,6 +13,7 @@ struct DictationLanguageOption: Identifiable, Hashable, Sendable {
     let displayName: String
 
     static let presets: [DictationLanguageOption] = [
+        DictationLanguageOption(id: "system", displayName: "System Default"),
         DictationLanguageOption(id: "pt-BR", displayName: "Português (Brasil)"),
         DictationLanguageOption(id: "en-US", displayName: "English (US)"),
         DictationLanguageOption(id: "es-ES", displayName: "Español (España)"),
@@ -139,7 +140,7 @@ final class AppSettings {
     private(set) var isLocalLLMReady: Bool = false
 
     init() {
-        let savedLocale = UserDefaults.standard.string(forKey: Keys.selectedLocale) ?? "pt-BR"
+        let savedLocale = UserDefaults.standard.string(forKey: Keys.selectedLocale) ?? "system"
         self.selectedLocaleIdentifier = savedLocale
         self.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: Keys.hasCompletedOnboarding)
         if UserDefaults.standard.object(forKey: Keys.doneRetentionDays) != nil {
@@ -173,13 +174,20 @@ final class AppSettings {
         refreshReadiness()
     }
 
+    var effectiveLocaleIdentifier: String {
+        if selectedLocaleIdentifier == "system" {
+            return Locale.preferredLanguages.first ?? Locale.current.identifier
+        }
+        return selectedLocaleIdentifier
+    }
+
     var selectedLanguageName: String {
         DictationLanguageOption.presets.first(where: { $0.id == selectedLocaleIdentifier })?.displayName
             ?? selectedLocaleIdentifier
     }
 
     func refreshReadiness() {
-        let recognizer = SFSpeechRecognizer(locale: Locale(identifier: selectedLocaleIdentifier))
+        let recognizer = SFSpeechRecognizer(locale: Locale(identifier: effectiveLocaleIdentifier))
         isOnDeviceSpeechReady = recognizer?.supportsOnDeviceRecognition ?? false
 
         #if canImport(FoundationModels)

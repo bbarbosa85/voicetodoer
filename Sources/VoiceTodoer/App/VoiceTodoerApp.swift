@@ -1,5 +1,7 @@
 import AppKit
+import AVFoundation
 import Observation
+import Speech
 import SwiftUI
 
 /// Coordena o estado de abertura do compositor dentro do único balão da Menu Bar.
@@ -78,13 +80,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         self.hotkeyService = hotkeys
 
         if !settings.hasCompletedOnboarding {
+            AVCaptureDevice.requestAccess(for: .audio) { _ in }
+            SFSpeechRecognizer.requestAuthorization { _ in }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                 self?.openPopover(mode: .preferences)
             }
         }
 
         // Pré-aquece a LLM local e os efeitos sonoros para evitar delay na primeira ação
-        parserService.prewarm(localeIdentifier: settings.selectedLocaleIdentifier)
+        parserService.prewarm(localeIdentifier: settings.effectiveLocaleIdentifier)
         SoundEffectService.preload()
     }
 
@@ -240,7 +244,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         store.pruneExpiredDoneTasks(olderThanDays: settings.doneRetentionDays)
 
         if mode == .newVoice {
-            parserService.prewarm(localeIdentifier: settings.selectedLocaleIdentifier)
+            parserService.prewarm(localeIdentifier: settings.effectiveLocaleIdentifier)
         }
 
         coordinator.request(mode)
