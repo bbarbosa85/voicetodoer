@@ -29,4 +29,5 @@ A native, **100% local & offline** macOS Menu Bar to-do app with voice dictation
 
 - Never overwrite or reuse an existing Git tag/release.
 - Always increment the version (`CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, plus `docs/index.html` and `docs/download.html`) before generating a new release.
+- Always update the website (`docs/index.html`, `docs/download.html`, and `docs/docs.html` if needed) with the new version number and release/download links whenever a new release is published.
 - Build the versioned DMG (`./scripts/build_dmg.sh` → `dist/VoiceTodoer-v<version>.dmg`) and publish it under a new `v<version>` GitHub Release.
