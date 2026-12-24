@@ -14,17 +14,17 @@
   body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
   h1, h2, h3, .brand { font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif; }
   .dl-wrap { max-width: 820px; margin: 0 auto; padding: 56px 24px 88px; }
+  .dl-title { text-align: center; font-size: 38px; letter-spacing: -0.025em; margin-bottom: 24px; }
   .dl-hero {
     text-align: center;
-    margin-bottom: 28px;
-    padding: 36px 28px;
-    border-radius: 18px;
+    margin-bottom: 44px;
+    padding: 24px 28px;
+    border-radius: 16px;
     background: radial-gradient(circle at top, rgba(48,209,88,0.15), rgba(255,255,255,0.02) 72%);
     border: 1px solid rgba(48,209,88,0.28);
     box-shadow: 0 20px 50px rgba(0,0,0,0.28);
   }
-  .dl-hero h1 { font-size: 38px; letter-spacing: -0.025em; margin-bottom: 12px; }
-  .dl-hero p { color: var(--muted); font-size: 16.5px; margin-bottom: 0; }
+  .dl-hero p { color: var(--muted); font-size: 16.5px; line-height: 1.6; margin: 0; }
   .dl-actions-wrap { text-align: center; margin-bottom: 48px; }
   .dl-actions-wrap .actions { justify-content: center; gap: 18px; }
   .dl-status { color: #30d158; font-weight: 700; }
@@ -55,6 +55,11 @@
     font-weight: 700;
     font-size: 13px;
   }
+  .install-step-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
   .install-step h3 { font-size: 16px; margin: 0; }
   .install-step p { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 0; }
   @media (max-width: 680px) { .install-grid { grid-template-columns: 1fr; } }
@@ -77,8 +82,9 @@
 </nav>
 
 <main class="dl-wrap">
+  <h1 class="dl-title">Downloading VoiceTodoer…</h1>
+
   <div class="dl-hero">
-    <h1>Downloading VoiceTodoer…</h1>
     <p id="dl-msg">Your download will start automatically in <span class="dl-status" id="dl-count">3</span> seconds.</p>
   </div>
 
@@ -94,23 +100,31 @@
     <h2>Installing on macOS</h2>
     <div class="install-grid">
       <div class="install-step">
-        <div class="install-num">1</div>
-        <h3>Open the DMG</h3>
+        <div class="install-step-head">
+          <div class="install-num">1</div>
+          <h3>Open the DMG</h3>
+        </div>
         <p>Double-click <strong>VoiceTodoer.dmg</strong> and drag <strong>VoiceTodoer.app</strong> into your <strong>Applications</strong> folder.</p>
       </div>
       <div class="install-step">
-        <div class="install-num">2</div>
-        <h3>Allow in Gatekeeper</h3>
+        <div class="install-step-head">
+          <div class="install-num">2</div>
+          <h3>Allow in Gatekeeper</h3>
+        </div>
         <p>On first launch, go to <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong> (or right-click → <strong>Open</strong>).</p>
       </div>
       <div class="install-step">
-        <div class="install-num">3</div>
-        <h3>Grant Permissions</h3>
+        <div class="install-step-head">
+          <div class="install-num">3</div>
+          <h3>Grant Permissions</h3>
+        </div>
         <p>Allow <strong>Microphone</strong> and <strong>Speech Recognition</strong> so VoiceTodoer transcribes your voice 100% locally on-device.</p>
       </div>
       <div class="install-step">
-        <div class="install-num">4</div>
-        <h3>Start Dictating</h3>
+        <div class="install-step-head">
+          <div class="install-num">4</div>
+          <h3>Start Dictating</h3>
+        </div>
         <p>Press <kbd>⌥Z</kbd> anywhere to dictate, <kbd>⌥X</kbd> to type a task, or <kbd>⌥A</kbd> to open your list.</p>
       </div>
     </div>
@@ -141,7 +155,7 @@
         countEl.textContent = String(seconds);
       } else {
         clearInterval(timer);
-        msgEl.innerHTML = '<span class="dl-status">Your download has started!</span> If it didn’t start automatically, click the button below.';
+        msgEl.innerHTML = '<span class="dl-status">Your download has started!</span><br>If it didn’t start automatically, click the button below.';
         window.location.href = dmgUrl;
       }
     }, 1000);
