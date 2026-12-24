@@ -254,10 +254,136 @@
       <h2>How it works</h2>
       <p class="sub">Three steps, all inside a single menu bar popover.</p>
     </div>
-    <div class="grid three" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:24px">
-      <div class="card"><h3>1. Trigger anywhere</h3><p>Press <kbd>⌥Z</kbd> for voice or <kbd>⌥X</kbd> for text. The menu bar popover opens ready to capture.</p></div>
-      <div class="card"><h3>2. Review &amp; edit</h3><p>On-device AI splits your dictation into individual tasks so you can tweak or remove items before confirming.</p></div>
-      <div class="card"><h3>3. Focus &amp; finish</h3><p>Drag tasks into <strong>Doing</strong> while you work, then mark them <strong>Done</strong> with a satisfying chime.</p></div>
+
+    <div style="display:flex;flex-direction:column;gap:48px;margin-top:36px">
+      <!-- Step 1: Trigger anywhere -->
+      <div class="split">
+        <div class="text">
+          <h3>1. Trigger anywhere</h3>
+          <p>Press <kbd>⌥Z</kbd> for voice or <kbd>⌥X</kbd> for text from any app. The menu bar popover opens with the input focused and ready to capture.</p>
+          <ul>
+            <li>60-second on-device dictation with live progress bar.</li>
+            <li>Pause-safe transcript that never overwrites what you already said.</li>
+          </ul>
+        </div>
+        <div class="vt-demo-wrap" style="margin:0;max-width:440px">
+          <div class="vt-topbar">
+            <span style="display:inline-flex;align-items:center;gap:7px">
+              <img src="assets/icon.svg" alt="" width="15" height="15">
+              VoiceTodoer <span style="opacity:.4;font-weight:400">/ New Task</span>
+            </span>
+          </div>
+          <div style="padding:16px">
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px">
+                <span style="display:inline-flex;align-items:center;gap:6px">
+                  <span style="background:#ff453a;color:#fff;padding:3px 9px;border-radius:6px;font-weight:600">Stop dictation</span>
+                  <span style="color:#ff453a">Listening locally...</span>
+                </span>
+                <span style="color:rgba(255,255,255,0.55);font-variant-numeric:tabular-nums">00:12 / 01:00</span>
+              </div>
+              <div style="height:3px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden"><div style="width:22%;height:100%;background:#30d158"></div></div>
+              <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(48,209,88,0.5);border-radius:9px;padding:10px;font-size:12.5px;line-height:1.4">
+                Call dentist tomorrow and review auth pull request today
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="vt-btn" style="font-size:11px">Today ▾</span>
+                <div style="display:flex;gap:6px">
+                  <span class="vt-btn" style="font-size:11px">Stop (Esc)</span>
+                  <span class="vt-btn primary" style="font-size:11px">Create</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Review & edit -->
+      <div class="split flip">
+        <div class="text">
+          <h3>2. Review &amp; edit</h3>
+          <p>On-device Apple Intelligence splits your speech into clean, actionable tasks with dates—ready to tweak before adding.</p>
+          <ul>
+            <li>Edit any parsed title inline or remove unwanted items.</li>
+            <li>Press <kbd>Enter</kbd> to confirm and add them all at once.</li>
+          </ul>
+        </div>
+        <div class="vt-demo-wrap" style="margin:0;max-width:440px">
+          <div class="vt-topbar">
+            <span style="display:inline-flex;align-items:center;gap:7px">
+              <img src="assets/icon.svg" alt="" width="15" height="15">
+              VoiceTodoer <span style="opacity:.4;font-weight:400">/ Confirm Tasks</span>
+            </span>
+          </div>
+          <div style="padding:16px">
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600">
+                <span>Review &amp; Edit Tasks (2)</span>
+                <span style="color:#30d158;font-weight:500">+ Add row</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:7px 9px;font-size:12px">
+                <span style="flex:1">Call dentist</span>
+                <span class="vt-chip" style="margin:0;background:rgba(255,159,10,0.16);color:#ff9f0a">Tomorrow</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.1);border-radius:7px;padding:7px 9px;font-size:12px">
+                <span style="flex:1">Review auth pull request</span>
+                <span class="vt-chip" style="margin:0;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7)">Today</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+                <span class="vt-btn" style="font-size:11px">Back</span>
+                <div style="display:flex;gap:6px">
+                  <span class="vt-btn" style="font-size:11px">Cancel</span>
+                  <span class="vt-btn primary" style="font-size:11px">Confirm &amp; Add (2)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Focus & finish -->
+      <div class="split">
+        <div class="text">
+          <h3>3. Focus &amp; finish</h3>
+          <p>Organize in <strong>List</strong>, <strong>Kanban</strong>, or <strong>Calendar</strong>. Drag tasks into <strong>Doing</strong> while you work, then mark them <strong>Done</strong> with a satisfying chime.</p>
+          <ul>
+            <li>Overdue items stand out in red at the top of To Do.</li>
+            <li>Done tasks auto-clean after 2 days (configurable).</li>
+          </ul>
+        </div>
+        <div class="vt-demo-wrap" style="margin:0;max-width:440px">
+          <div class="vt-topbar">
+            <span style="display:inline-flex;align-items:center;gap:7px">
+              <img src="assets/icon.svg" alt="" width="15" height="15">
+              VoiceTodoer
+            </span>
+            <div class="vt-pills">
+              <span class="vt-pill active">List</span>
+              <span class="vt-pill">Kanban</span>
+              <span class="vt-pill">Calendar</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:130px 1fr;padding:12px;gap:12px">
+            <div style="background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:7px;display:flex;flex-direction:column;gap:4px;font-size:11.5px">
+              <div style="background:#0a84ff;color:#fff;padding:5px 8px;border-radius:7px;font-weight:600;display:flex;justify-content:space-between"><span>To Do</span><span>2</span></div>
+              <div style="padding:5px 8px;color:rgba(255,255,255,0.75);display:flex;justify-content:space-between"><span>Doing</span><span>1</span></div>
+              <div style="padding:5px 8px;color:rgba(255,255,255,0.75);display:flex;justify-content:space-between"><span>Done</span><span>3</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+              <div style="font-size:11px;font-weight:600;color:#64b5ff">Today</div>
+              <div style="display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;background:rgba(255,255,255,0.04)">
+                <span style="width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.4);display:inline-block"></span>
+                <span>Review auth pull request</span>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.55);margin-top:2px">Tomorrow</div>
+              <div style="display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:7px">
+                <span style="width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.4);display:inline-block"></span>
+                <span>Call dentist</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
