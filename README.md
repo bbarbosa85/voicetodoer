@@ -19,6 +19,12 @@
 - **macOS 26+**
 - **Apple silicon**
 
+## Installation
+
+1. Download the latest `.dmg` from [voicetodoer.batora.net/download.html](https://voicetodoer.batora.net/download.html).
+2. Open the `.dmg` and drag **VoiceTodoer.app** into your **Applications** folder.
+3. On first launch, if macOS asks for confirmation (Gatekeeper), open **System Settings → Privacy & Security** and click **Open Anyway** (or right-click **VoiceTodoer.app** → **Open**).
+
 ## Default Shortcuts
 
 | Shortcut | Action |
