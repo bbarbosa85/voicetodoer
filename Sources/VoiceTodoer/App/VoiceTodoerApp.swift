@@ -80,8 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         self.hotkeyService = hotkeys
 
         if !settings.hasCompletedOnboarding {
-            AVCaptureDevice.requestAccess(for: .audio) { _ in }
-            SFSpeechRecognizer.requestAuthorization { _ in }
+            Self.requestInitialPermissions()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                 self?.openPopover(mode: .preferences)
             }
@@ -90,6 +89,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         // Pré-aquece a LLM local e os efeitos sonoros para evitar delay na primeira ação
         parserService.prewarm(localeIdentifier: settings.effectiveLocaleIdentifier)
         SoundEffectService.preload()
+    }
+
+    private nonisolated static func requestInitialPermissions() {
+        AVCaptureDevice.requestAccess(for: .audio) { _ in }
+        SFSpeechRecognizer.requestAuthorization { _ in }
     }
 
     private func setupStatusBarAndPopover() {
