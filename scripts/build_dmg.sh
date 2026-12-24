@@ -27,12 +27,8 @@ if [ -d "$ROOT_DIR/Resources/Sounds" ]; then
     cp -R "$ROOT_DIR/Resources/Sounds" "$APP_BUNDLE/Contents/Resources/"
 fi
 
-SIGN_IDENTITY=$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development/ {print $2; exit}')
-if [ -n "$SIGN_IDENTITY" ]; then
-    codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
-else
-    codesign --force --deep --sign - "$APP_BUNDLE"
-fi
+# Para distribuição em outros Macs sem notarização Developer ID, assinatura ad-hoc evita bloqueio de AMFI
+codesign --force --deep --sign - "$APP_BUNDLE"
 
 mkdir -p "$STAGING_DIR"
 cp -R "$APP_BUNDLE" "$STAGING_DIR/"
