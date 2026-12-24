@@ -24,8 +24,39 @@
     border-radius: 14px;
     padding: 20px 22px;
   }
-  .docs-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 12px; color: var(--muted); font-size: 15px; line-height: 1.55; }
-  .docs-steps strong { color: var(--text); }
+  .install-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .install-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .install-step-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .install-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(48,209,88,0.15);
+    color: #30d158;
+    border: 1px solid rgba(48,209,88,0.3);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .install-step h3 { font-size: 16px; margin: 0; }
+  .install-step p { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 0; }
   .shortcut-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .shortcut-table th, .shortcut-table td {
     text-align: left;
@@ -59,13 +90,35 @@
 
   <section class="docs-section" id="install">
     <h2>1. Installing on macOS</h2>
-    <div class="docs-card">
-      <ol class="docs-steps">
-        <li><strong>Download the DMG:</strong> Grab the latest <a href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">VoiceTodoer.dmg</a> and drag <strong>VoiceTodoer.app</strong> into your <strong>Applications</strong> folder.</li>
-        <li><strong>Allow the app to open (Gatekeeper):</strong> Because VoiceTodoer is distributed outside the Mac App Store, macOS may ask for confirmation on first launch. Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> (or right-click the app → <strong>Open</strong>).</li>
-        <li><strong>Grant permissions:</strong> When prompted, allow <strong>Microphone</strong> and <strong>Speech Recognition</strong> so VoiceTodoer can transcribe your voice 100% locally on-device.</li>
-        <li><strong>Auto-updates:</strong> VoiceTodoer checks GitHub Releases on launch, or you can click <strong>Check for Updates…</strong> in the gear menu anytime.</li>
-      </ol>
+    <div class="install-grid">
+      <div class="install-step">
+        <div class="install-step-head">
+          <div class="install-num">1</div>
+          <h3>Open the DMG</h3>
+        </div>
+        <p>Double-click <strong>VoiceTodoer.dmg</strong> and drag <strong>VoiceTodoer.app</strong> into your <strong>Applications</strong> folder.</p>
+      </div>
+      <div class="install-step">
+        <div class="install-step-head">
+          <div class="install-num">2</div>
+          <h3>Allow in Gatekeeper</h3>
+        </div>
+        <p>On first launch, go to <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong> (or right-click → <strong>Open</strong>).</p>
+      </div>
+      <div class="install-step">
+        <div class="install-step-head">
+          <div class="install-num">3</div>
+          <h3>Grant Permissions</h3>
+        </div>
+        <p>Allow <strong>Microphone</strong> and <strong>Speech Recognition</strong> so VoiceTodoer transcribes your voice 100% locally on-device.</p>
+      </div>
+      <div class="install-step">
+        <div class="install-step-head">
+          <div class="install-num">4</div>
+          <h3>Start Dictating</h3>
+        </div>
+        <p>Press <kbd>⌥Z</kbd> anywhere to dictate, <kbd>⌥X</kbd> to type a task, or <kbd>⌥A</kbd> to open your list.</p>
+      </div>
     </div>
   </section>
 
