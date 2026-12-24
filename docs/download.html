@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download VoiceTodoer for macOS</title>
+<meta name="description" content="Download VoiceTodoer for macOS and follow the quick installation steps.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+  h1, h2, h3, .brand { font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif; }
+  .dl-wrap { max-width: 780px; margin: 0 auto; padding: 64px 24px 88px; }
+  .dl-hero { text-align: center; margin-bottom: 44px; }
+  .dl-hero h1 { font-size: 40px; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .dl-hero p { color: var(--muted); font-size: 16.5px; margin-bottom: 24px; }
+  .dl-status { color: var(--accent); font-weight: 600; }
+  .dl-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+  }
+  .dl-card h2 { font-size: 21px; margin-bottom: 14px; }
+  .dl-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 12px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .dl-steps strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/icon.svg" alt="VoiceTodoer">VoiceTodoer</a>
+    <div class="links">
+      <a href="index.html#top">Overview</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#how">How it works</a>
+      <a href="docs.html">Docs</a>
+      <a class="btn primary small cta" href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">Download</a>
+    </div>
+  </div>
+</nav>
+
+<main class="dl-wrap">
+  <div class="dl-hero">
+    <h1>Downloading VoiceTodoer…</h1>
+    <p id="dl-msg">Your download will start automatically in <span class="dl-status" id="dl-count">3</span> seconds.</p>
+    <div class="actions" style="justify-content:center">
+      <a class="btn primary" id="dl-btn" href="https://github.com/bbarbosa85/voicetodoer/releases/latest/download/VoiceTodoer.dmg">Download Now (VoiceTodoer.dmg)</a>
+      <a class="btn" href="docs.html">View Shortcuts</a>
+    </div>
+    <div class="meta" style="margin-top:14px">Version 0.2.0 · macOS 26+ · Apple silicon · 100% offline</div>
+  </div>
+
+  <section class="dl-card">
+    <h2>Installing on macOS</h2>
+    <ol class="dl-steps">
+      <li><strong>Open the DMG:</strong> Double-click <strong>VoiceTodoer.dmg</strong> and drag <strong>VoiceTodoer.app</strong> into your <strong>Applications</strong> folder.</li>
+      <li><strong>Allow the app to open (Gatekeeper):</strong> Because VoiceTodoer is distributed outside the Mac App Store, macOS may ask for confirmation on first launch. Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> (or right-click the app → <strong>Open</strong>).</li>
+      <li><strong>Grant permissions:</strong> When prompted, allow <strong>Microphone</strong> and <strong>Speech Recognition</strong> so VoiceTodoer can transcribe your voice 100% locally on-device.</li>
+      <li><strong>Start dictating:</strong> Press <kbd>⌥Z</kbd> anywhere to dictate a task, <kbd>⌥X</kbd> to type one, or <kbd>⌥A</kbd> to open your list.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+  (function () {
+    var seconds = 3;
+    var countEl = document.getElementById('dl-count');
+    var msgEl = document.getElementById('dl-msg');
+    var dmgUrl = document.getElementById('dl-btn').href;
+
+    var timer = setInterval(function () {
+      seconds -= 1;
+      if (seconds > 0) {
+        countEl.textContent = String(seconds);
+      } else {
+        clearInterval(timer);
+        msgEl.innerHTML = '<span class="dl-status">Your download has started!</span> If it didn’t start automatically, click the button below.';
+        window.location.href = dmgUrl;
+      }
+    }, 1000);
+  })();
+</script>
+</body>
+</html>
