@@ -22,8 +22,8 @@ struct PreferencesContentView: View {
                 }
             }
 
-            // Card 1: Preferences (all controls right-aligned)
-            VStack(spacing: 10) {
+            // Card 1: Language & Auto-clear
+            settingsCard {
                 HStack {
                     Text("Dictation Language")
                         .font(.system(size: 12.5))
@@ -54,9 +54,10 @@ struct PreferencesContentView: View {
                         onRetentionChanged()
                     }
                 }
+            }
 
-                Divider()
-
+            // Card 2: Launch at Login
+            settingsCard {
                 HStack {
                     Text("Launch at Login")
                         .font(.system(size: 12.5))
@@ -66,7 +67,10 @@ struct PreferencesContentView: View {
                         .toggleStyle(.switch)
                         .controlSize(.small)
                 }
+            }
 
+            // Card 3: Global Shortcuts
+            settingsCard {
                 HStack {
                     Text("Voice Shortcut")
                         .font(.system(size: 12.5))
@@ -84,16 +88,16 @@ struct PreferencesContentView: View {
                         onShortcutsChanged()
                     }
                 }
+
+                HStack {
+                    Text("Open List Shortcut")
+                        .font(.system(size: 12.5))
+                    Spacer()
+                    ShortcutRecorderButton(shortcut: $settings.listShortcut) {
+                        onShortcutsChanged()
+                    }
+                }
             }
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.primary.opacity(0.04))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-            )
 
             // Card 2: Unified Permissions & Local AI Diagnostics Card
             VStack(alignment: .leading, spacing: 10) {
@@ -160,6 +164,22 @@ struct PreferencesContentView: View {
         .onAppear {
             settings.refreshReadiness()
         }
+    }
+
+    @ViewBuilder
+    private func settingsCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 10) {
+            content()
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.primary.opacity(0.04))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+        )
     }
 
     @ViewBuilder

@@ -70,9 +70,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                 self.openPopover(mode: .newVoice)
             case .textCapture:
                 self.openPopover(mode: .newText)
+            case .openList:
+                self.openPopover(mode: .list)
             }
         }
-        hotkeys.register(voice: settings.voiceShortcut, text: settings.textShortcut)
+        hotkeys.register(voice: settings.voiceShortcut, text: settings.textShortcut, list: settings.listShortcut)
         self.hotkeyService = hotkeys
 
         if !settings.hasCompletedOnboarding {
@@ -92,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             button.imagePosition = .imageOnly
             button.action = #selector(togglePopover(_:))
             button.target = self
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         self.statusItem = item
         updateStatusBarBadge()
@@ -109,7 +112,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                 guard let self else { return }
                 self.hotkeyService?.register(
                     voice: self.settings.voiceShortcut,
-                    text: self.settings.textShortcut
+                    text: self.settings.textShortcut,
+                    list: self.settings.listShortcut
                 )
             }
         )
@@ -145,11 +149,89 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     @objc private func togglePopover(_ sender: AnyObject?) {
         guard let popover else { return }
+        if let event = NSApp.currentEvent, event.type == .rightMouseUp {
+            showStatusBarContextMenu()
+            return
+        }
         if popover.isShown {
             popover.performClose(sender)
         } else {
             openPopover(mode: .list)
         }
+    }
+
+    private func showStatusBarContextMenu() {
+        guard let statusItem else { return }
+        let menu = NSMenu()
+
+        let settingsItem = NSMenuItem(title: "Settings...", action: #selector(menuOpenSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+
+        menu.addItem(.separator())
+
+        let archivedItem = NSMenuItem(title: "Archived Tasks (\(store.archivedTasks.count))", action: #selector(menuOpenArchived), keyEquivalent: "")
+        archivedItem.target = self
+        menu.addItem(archivedItem)
+
+        let clearDoneItem = NSMenuItem(title: "Clear Done", action: #selector(menuClearDone), keyEquivalent: "")
+        clearDoneItem.target = self
+        clearDoneItem.isEnabled = !store.doneTasks.isEmpty
+        menu.addItem(clearDoneItem)
+
+        menu.addItem(.separator())
+
+        if UpdateChecker.shared.updateAvailable, let latest = UpdateChecker.shared.latestVersion {
+            let updateItem = NSMenuItem(title: "Update Available (v\(latest))…", action: #selector(menuCheckForUpdates), keyEquivalent: "")
+            updateItem.target = self
+            menu.addItem(updateItem)
+        } else {
+            let checkItem = NSMenuItem(title: "Check for Updates…", action: #selector(menuCheckForUpdates), keyEquivalent: "")
+            checkItem.target = self
+            menu.addItem(checkItem)
+        }
+
+        let aboutItem = NSMenuItem(title: "About VoiceTodoer", action: #selector(menuOpenAbout), keyEquivalent: "")
+        aboutItem.target = self
+        menu.addItem(aboutItem)
+
+        menu.addItem(.separator())
+
+        let quitItem = NSMenuItem(title: "Quit VoiceTodoer", action: #selector(menuQuit), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
+
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
+    }
+
+    @objc private func menuOpenSettings() {
+        openPopover(mode: .preferences)
+    }
+
+    @objc private func menuOpenArchived() {
+        openPopover(mode: .list)
+    }
+
+    @objc private func menuClearDone() {
+        store.clearDone()
+    }
+
+    @objc private func menuCheckForUpdates() {
+        if UpdateChecker.shared.updateAvailable, let latest = UpdateChecker.shared.latestVersion {
+            UpdateChecker.shared.promptToDownload(version: latest)
+        } else {
+            Task { await UpdateChecker.shared.checkForUpdates(manual: true) }
+        }
+    }
+
+    @objc private func menuOpenAbout() {
+        openPopover(mode: .preferences)
+    }
+
+    @objc private func menuQuit() {
+        NSApp.terminate(nil)
     }
 
     func openPopover(mode: PopoverCoordinator.LaunchMode) {

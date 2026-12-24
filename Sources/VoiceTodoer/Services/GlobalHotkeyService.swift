@@ -7,6 +7,7 @@ final class GlobalHotkeyService {
     enum HotkeyAction: UInt32 {
         case voiceCapture = 1
         case textCapture = 2
+        case openList = 3
     }
 
     private var hotKeyRefs: [EventHotKeyRef?] = []
@@ -17,11 +18,12 @@ final class GlobalHotkeyService {
         self.onTrigger = onTrigger
     }
 
-    func register(voice: HotkeyShortcut, text: HotkeyShortcut) {
+    func register(voice: HotkeyShortcut, text: HotkeyShortcut, list: HotkeyShortcut) {
         unregisterAll()
         installHandlerIfNeeded()
         registerHotKey(id: HotkeyAction.voiceCapture.rawValue, keyCode: voice.keyCode, modifiers: voice.modifiers)
         registerHotKey(id: HotkeyAction.textCapture.rawValue, keyCode: text.keyCode, modifiers: text.modifiers)
+        registerHotKey(id: HotkeyAction.openList.rawValue, keyCode: list.keyCode, modifiers: list.modifiers)
     }
 
     private func unregisterAll() {

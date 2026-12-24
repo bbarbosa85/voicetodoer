@@ -40,6 +40,7 @@ struct HotkeyShortcut: Codable, Equatable, Sendable {
 
     static let defaultVoice = HotkeyShortcut(keyCode: UInt32(kVK_ANSI_Z), modifiers: UInt32(optionKey))
     static let defaultText = HotkeyShortcut(keyCode: UInt32(kVK_ANSI_X), modifiers: UInt32(optionKey))
+    static let defaultList = HotkeyShortcut(keyCode: UInt32(kVK_ANSI_A), modifiers: UInt32(optionKey))
 
     var displayString: String {
         var result = ""
@@ -81,6 +82,7 @@ final class AppSettings {
         static let doneRetentionDays = "doneRetentionDays"
         static let voiceShortcut = "voiceShortcut"
         static let textShortcut = "textShortcut"
+        static let listShortcut = "listShortcut"
     }
 
     var selectedLocaleIdentifier: String {
@@ -119,6 +121,14 @@ final class AppSettings {
         }
     }
 
+    var listShortcut: HotkeyShortcut {
+        didSet {
+            if let data = try? JSONEncoder().encode(listShortcut) {
+                UserDefaults.standard.set(data, forKey: Keys.listShortcut)
+            }
+        }
+    }
+
     var launchAtLogin: Bool {
         didSet {
             updateLaunchAtLogin(launchAtLogin)
@@ -150,6 +160,13 @@ final class AppSettings {
             self.textShortcut = decoded
         } else {
             self.textShortcut = .defaultText
+        }
+
+        if let lData = UserDefaults.standard.data(forKey: Keys.listShortcut),
+           let decoded = try? JSONDecoder().decode(HotkeyShortcut.self, from: lData) {
+            self.listShortcut = decoded
+        } else {
+            self.listShortcut = .defaultList
         }
 
         self.launchAtLogin = (SMAppService.mainApp.status == .enabled)

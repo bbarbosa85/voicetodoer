@@ -97,6 +97,8 @@ struct MenuBarContentView: View {
     @State private var showScheduledInToDo = true
     @State private var hoveredTab: TaskTab?
     @State private var hoveredTaskID: UUID?
+    @State private var selectedTaskID: UUID?
+    @State private var keyMonitor: Any?
     @State private var draggingTaskID: UUID?
     @State private var dropTargetTaskID: UUID?
     @State private var inlineEditingTaskID: UUID?
@@ -225,6 +227,7 @@ struct MenuBarContentView: View {
                             closeComposer()
                             isSettingsMode = true
                         }
+                        .keyboardShortcut(",", modifiers: .command)
                         Divider()
                         Button("Archived Tasks (\(store.archivedTasks.count))") {
                             closeComposer()
@@ -235,10 +238,20 @@ struct MenuBarContentView: View {
                         }
                         .disabled(store.doneTasks.isEmpty)
                         Divider()
+                        if UpdateChecker.shared.updateAvailable, let latest = UpdateChecker.shared.latestVersion {
+                            Button("Update Available (v\(latest))…") {
+                                UpdateChecker.shared.promptToDownload(version: latest)
+                            }
+                        } else {
+                            Button("Check for Updates…") {
+                                Task { await UpdateChecker.shared.checkForUpdates(manual: true) }
+                            }
+                        }
                         Button("About VoiceTodoer") {
                             closeComposer()
                             isAboutMode = true
                         }
+                        Divider()
                         Button("Quit VoiceTodoer") {
                             NSApp.terminate(nil)
                         }
@@ -308,7 +321,7 @@ struct MenuBarContentView: View {
 
                     Spacer()
 
-                    Text("Shortcuts: \(settings.voiceShortcut.displayString) Voice · \(settings.textShortcut.displayString) Text")
+                    Text("Shortcuts: \(settings.voiceShortcut.displayString) Voice · \(settings.textShortcut.displayString) Text · \(settings.listShortcut.displayString) List")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
 
@@ -334,6 +347,16 @@ struct MenuBarContentView: View {
             }
         }
         .frame(width: (!isComposerMode && !isSettingsMode && !isAboutMode && !isArchivedMode) ? 700 : 520)
+        .onAppear {
+            UpdateChecker.shared.checkOnLaunchIfNeeded()
+            installKeyMonitor()
+            if selectedTaskID == nil {
+                selectedTaskID = currentVisibleTasksForKeyboard().first?.id
+            }
+        }
+        .onDisappear {
+            removeKeyMonitor()
+        }
         .onAppear {
             handleCoordinatorLaunch()
         }
@@ -1031,12 +1054,18 @@ struct MenuBarContentView: View {
                 .padding(.vertical, 5)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(hoveredTaskID == task.id ? Color.primary.opacity(0.06) : Color.clear)
+                        .fill(
+                            selectedTaskID == task.id
+                            ? Color.accentColor.opacity(0.12)
+                            : (hoveredTaskID == task.id ? Color.primary.opacity(0.06) : Color.clear)
+                        )
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(
-                            hoveredTaskID == task.id ? Color.primary.opacity(0.14) : Color.clear,
+                            selectedTaskID == task.id
+                            ? Color.accentColor.opacity(0.45)
+                            : (hoveredTaskID == task.id ? Color.primary.opacity(0.14) : Color.clear),
                             lineWidth: 1
                         )
                 )
@@ -1286,6 +1315,7 @@ struct MenuBarContentView: View {
             if isComposerMode {
                 closeComposer()
             }
+            selectedTaskID = currentVisibleTasksForKeyboard().first?.id
         case .newText:
             isSettingsMode = false
             openComposer(startDictating: false)
@@ -1491,6 +1521,130 @@ struct MenuBarContentView: View {
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInTomorrow(date) { return "Tomorrow" }
         return date.formatted(.dateTime.day().month(.abbreviated))
+    }
+
+    private func currentVisibleTasksForKeyboard() -> [TodoTask] {
+        switch workspaceMode {
+        case .list:
+            switch selectedTab {
+            case .todo:
+                return store.todoTasks.filter { showScheduledInToDo || $0.dueDate == nil || Calendar.current.isDateInToday($0.dueDate!) }
+            case .doing:
+                return store.doingTasks
+            case .done:
+                return store.doneTasks
+            }
+        case .kanban:
+            return store.todoTasks + store.doingTasks + store.doneTasks
+        case .calendar:
+            return store.tasks.filter { task in
+                guard let due = task.dueDate else { return false }
+                return Calendar.current.isDate(due, inSameDayAs: selectedCalendarDate)
+            }
+        }
+    }
+
+    private func installKeyMonitor() {
+        guard keyMonitor == nil else { return }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            handleKeyDown(event)
+        }
+    }
+
+    private func removeKeyMonitor() {
+        if let keyMonitor {
+            NSEvent.removeMonitor(keyMonitor)
+            self.keyMonitor = nil
+        }
+    }
+
+    private func handleKeyDown(_ event: NSEvent) -> NSEvent? {
+        guard !isComposerMode && !isSettingsMode && !isAboutMode && !isArchivedMode else { return event }
+        guard inlineEditingTaskID == nil else { return event }
+        if NSApp.keyWindow?.firstResponder is NSTextView { return event }
+
+        if event.modifierFlags.contains(.command) {
+            switch event.keyCode {
+            case 18: // Cmd+1 -> List
+                workspaceMode = .list
+                selectedTaskID = currentVisibleTasksForKeyboard().first?.id
+                return nil
+            case 19: // Cmd+2 -> Kanban
+                workspaceMode = .kanban
+                selectedTaskID = currentVisibleTasksForKeyboard().first?.id
+                return nil
+            case 20: // Cmd+3 -> Calendar
+                workspaceMode = .calendar
+                selectedTaskID = currentVisibleTasksForKeyboard().first?.id
+                return nil
+            case 43: // Cmd+, -> Settings
+                closeComposer()
+                isAboutMode = false
+                isArchivedMode = false
+                isSettingsMode = true
+                return nil
+            default:
+                break
+            }
+        }
+
+        if workspaceMode == .list && !event.modifierFlags.contains(.option) && !event.modifierFlags.contains(.command) {
+            switch event.keyCode {
+            case 18: // 1 -> To Do
+                selectedTab = .todo
+                selectedTaskID = currentVisibleTasksForKeyboard().first?.id
+                return nil
+            case 19: // 2 -> Doing
+                selectedTab = .doing
+                selectedTaskID = currentVisibleTasksForKeyboard().first?.id
+                return nil
+            case 20: // 3 -> Done
+                selectedTab = .done
+                selectedTaskID = currentVisibleTasksForKeyboard().first?.id
+                return nil
+            default:
+                break
+            }
+        }
+
+        let tasks = currentVisibleTasksForKeyboard()
+        guard !tasks.isEmpty else { return event }
+
+        let currentIndex = selectedTaskID.flatMap { id in tasks.firstIndex(where: { $0.id == id }) } ?? 0
+        let currentTask = tasks[currentIndex]
+
+        switch event.keyCode {
+        case 126: // Up arrow
+            let prev = max(0, currentIndex - 1)
+            selectedTaskID = tasks[prev].id
+            return nil
+        case 125: // Down arrow
+            let next = min(tasks.count - 1, currentIndex + 1)
+            selectedTaskID = tasks[next].id
+            return nil
+        case 49: // Space -> toggle Done
+            store.toggle(currentTask)
+            return nil
+        case 36: // Return -> inline edit
+            startEditing(currentTask)
+            return nil
+        case 123 where event.modifierFlags.contains(.option): // Option + Left
+            switch currentTask.status {
+            case .done: store.setStatus(.doing, for: currentTask.id)
+            case .doing: store.setStatus(.todo, for: currentTask.id)
+            case .todo: break
+            }
+            return nil
+        case 124 where event.modifierFlags.contains(.option): // Option + Right
+            switch currentTask.status {
+            case .todo: store.setStatus(.doing, for: currentTask.id)
+            case .doing: store.setStatus(.done, for: currentTask.id)
+            case .done: break
+            }
+            return nil
+        default:
+            return event
+        }
     }
 }
 
