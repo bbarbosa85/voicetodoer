@@ -142,6 +142,8 @@ final class AppSettings {
         }
     }
 
+    private(set) var isMicrophoneReady: Bool = false
+    private(set) var isSpeechPermissionReady: Bool = false
     private(set) var isOnDeviceSpeechReady: Bool = false
     private(set) var isLocalLLMReady: Bool = false
 
@@ -193,8 +195,11 @@ final class AppSettings {
     }
 
     func refreshReadiness() {
+        isMicrophoneReady = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+        isSpeechPermissionReady = SFSpeechRecognizer.authorizationStatus() == .authorized
+
         let recognizer = SFSpeechRecognizer(locale: Locale(identifier: effectiveLocaleIdentifier))
-        isOnDeviceSpeechReady = recognizer?.supportsOnDeviceRecognition ?? false
+        isOnDeviceSpeechReady = (recognizer?.isAvailable == true) && (recognizer?.supportsOnDeviceRecognition == true)
 
         #if canImport(FoundationModels)
         isLocalLLMReady = SystemLanguageModel.default.isAvailable

@@ -233,10 +233,6 @@ struct MenuBarContentView: View {
                             closeComposer()
                             isArchivedMode = true
                         }
-                        Button("Clear Done") {
-                            store.clearDone()
-                        }
-                        .disabled(store.doneTasks.isEmpty)
                         Divider()
                         if UpdateChecker.shared.updateAvailable, let latest = UpdateChecker.shared.latestVersion {
                             Button("Update Available (v\(latest))…") {
@@ -295,7 +291,7 @@ struct MenuBarContentView: View {
             } else {
                 if workspaceMode == .kanban {
                     // Kanban mode: hides sidebar so the 3 columns take the full width
-                    KanbanBoardView(store: store, searchText: searchText) { task in
+                    KanbanBoardView(store: store, showScheduled: $showScheduledInToDo, searchText: searchText) { task in
                         startEditing(task)
                     }
                 } else if workspaceMode == .calendar {
@@ -534,9 +530,20 @@ struct MenuBarContentView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                .padding(.trailing, 4)
+                .padding(.bottom, 4)
                 todoGroupedList
             } else {
+                if selectedTab == .done && !store.doneTasks.isEmpty {
+                    HStack {
+                        Spacer()
+                        Button("Clear Done") {
+                            store.clearDone()
+                        }
+                        .controlSize(.small)
+                        .font(.caption)
+                    }
+                    .padding(.trailing, 4)
+                }
                 let displayed = tasks(for: selectedTab)
                 if displayed.isEmpty {
                     VStack(spacing: 10) {

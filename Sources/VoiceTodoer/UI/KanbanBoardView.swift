@@ -1,19 +1,12 @@
 import SwiftUI
 
-/// Compact 3-column Kanban board (To Do | Doing | Done) with drag-and-drop and Today/All filter.
+/// Compact 3-column Kanban board (To Do | Doing | Done) with drag-and-drop and Show Scheduled toggle.
 struct KanbanBoardView: View {
-    enum ScopeFilter: String, CaseIterable, Identifiable {
-        case today = "Today"
-        case all = "All"
-
-        var id: String { rawValue }
-    }
-
     @Bindable var store: TaskStore
+    @Binding var showScheduled: Bool
     var searchText: String = ""
     let onEdit: (TodoTask) -> Void
 
-    @State private var scopeFilter: ScopeFilter = .today
     @State private var targetedStatus: TaskStatus?
     @State private var hoveredTaskID: UUID?
     @State private var draggingTaskID: UUID?
@@ -34,7 +27,11 @@ struct KanbanBoardView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                scopePillBar
+                Toggle("Show Scheduled", isOn: $showScheduled)
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             // 3 Columns: To Do, Doing, Done
@@ -113,38 +110,6 @@ struct KanbanBoardView: View {
         }
     }
 
-    private var scopePillBar: some View {
-        HStack(spacing: 2) {
-            ForEach(ScopeFilter.allCases) { filter in
-                let isSelected = scopeFilter == filter
-                Button {
-                    scopeFilter = filter
-                } label: {
-                    Text(filter.rawValue)
-                        .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
-                        .foregroundStyle(isSelected ? .primary : .secondary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(
-                            Capsule()
-                                .fill(isSelected ? Color.primary.opacity(0.16) : Color.clear)
-                        )
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(2)
-        .background(
-            Capsule()
-                .fill(Color.black.opacity(0.24))
-        )
-        .overlay(
-            Capsule()
-                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
-        )
-    }
-
     @ViewBuilder
     private func kanbanColumn(
         title: String,
@@ -169,6 +134,13 @@ struct KanbanBoardView: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 1)
                     .background(Capsule().fill(Color.primary.opacity(0.08)))
+            }
+            .contextMenu {
+                if status == .done && !store.doneTasks.isEmpty {
+                    Button("Clear Done", role: .destructive) {
+                        store.clearDone()
+                    }
+                }
             }
             .padding(.horizontal, 2)
 
@@ -369,21 +341,19 @@ struct KanbanBoardView: View {
             return task.title.localizedCaseInsensitiveContains(query)
                 || (task.notes?.localizedCaseInsensitiveContains(query) ?? false)
         }
-        switch scopeFilter {
-        case .all:
+        if showScheduled {
             return base
-        case .today:
-            let calendar = Calendar.current
-            return base.filter { task in
-                if task.status == .done {
-                    let doneDate = task.completedAt ?? task.createdAt
-                    return calendar.isDateInToday(doneDate)
-                }
-                if let due = task.dueDate {
-                    return calendar.isDateInToday(due)
-                }
-                return true
+        }
+        let calendar = Calendar.current
+        return base.filter { task in
+            if task.status == .done {
+                let doneDate = task.completedAt ?? task.createdAt
+                return calendar.isDateInToday(doneDate)
             }
+            if let due = task.dueDate {
+                return calendar.isDateInToday(due)
+            }
+            return true
         }
     }
 

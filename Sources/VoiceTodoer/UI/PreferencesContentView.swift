@@ -43,6 +43,28 @@ struct PreferencesContentView: View {
                 Divider()
 
                 diagnosticRow(
+                    title: "Microphone Access",
+                    isReady: settings.isMicrophoneReady,
+                    readyLabel: "Ready",
+                    pendingLabel: "Setup needed",
+                    accent: .orange,
+                    helpText: "Allow VoiceTodoer to access your microphone in System Settings → Privacy & Security → Microphone.",
+                    actionTitle: "Microphone Settings",
+                    settingsURL: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
+                )
+
+                diagnosticRow(
+                    title: "Speech Recognition Permission",
+                    isReady: settings.isSpeechPermissionReady,
+                    readyLabel: "Ready",
+                    pendingLabel: "Setup needed",
+                    accent: .orange,
+                    helpText: "Allow VoiceTodoer to use Speech Recognition in System Settings → Privacy & Security → Speech Recognition.",
+                    actionTitle: "Speech Settings",
+                    settingsURL: "x-apple.systempreferences:com.apple.preference.security?Privacy_SpeechRecognition"
+                )
+
+                diagnosticRow(
                     title: "Offline Dictation (\(settings.selectedLanguageName))",
                     isReady: settings.isOnDeviceSpeechReady,
                     readyLabel: "Ready",
@@ -66,11 +88,7 @@ struct PreferencesContentView: View {
 
                 Divider()
 
-                HStack(spacing: 12) {
-                    Text("Local Capabilities")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
+                HStack(spacing: 10) {
                     Button("Install New Language…") {
                         if let url = URL(string: "https://voicetodoer.batora.net/docs.html#dictation-languages") {
                             NSWorkspace.shared.open(url)
@@ -78,6 +96,13 @@ struct PreferencesContentView: View {
                     }
                     .buttonStyle(.link)
                     .font(.system(size: 11.5))
+                    Spacer()
+                    Button("Keyboard Settings…") {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .controlSize(.small)
                     Button("Check Again") {
                         settings.refreshReadiness()
                     }

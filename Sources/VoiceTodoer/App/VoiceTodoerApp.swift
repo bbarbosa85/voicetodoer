@@ -182,11 +182,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         archivedItem.target = self
         menu.addItem(archivedItem)
 
-        let clearDoneItem = NSMenuItem(title: "Clear Done", action: #selector(menuClearDone), keyEquivalent: "")
-        clearDoneItem.target = self
-        clearDoneItem.isEnabled = !store.doneTasks.isEmpty
-        menu.addItem(clearDoneItem)
-
         menu.addItem(.separator())
 
         if UpdateChecker.shared.updateAvailable, let latest = UpdateChecker.shared.latestVersion {
